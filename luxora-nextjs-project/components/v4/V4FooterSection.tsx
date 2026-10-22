@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { luxoraContact, luxoraSocialLinks, luxoraPriceCalculatorUrl } from '@/lib/content/global/contact';
+import { luxoraContact, luxoraSocialLinks, luxoraPriceCalculatorUrl, luxoraLegalEntity } from '@/lib/content/global/contact';
 import { useConsultationModal } from './modal';
 
 const socialIcons: Record<string, React.ReactNode> = {
@@ -335,9 +335,18 @@ export default function V4FooterSection() {
         style={{ borderColor: 'rgba(180,140,95,0.14)' }}
       >
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 lg:px-16 py-5 flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-[11px] tracking-[0.10em]" style={{ color: '#9C7B68' }}>
-            &copy; 2026 Luxora Interiors. All Rights Reserved.
-          </p>
+          {/* Copyright + legal entity. The year is read at render time; these
+              pages are statically prerendered, so across a year boundary the
+              built HTML and the hydrating client would disagree until the next
+              deploy — suppressHydrationWarning scopes that to this one node. */}
+          <div className="flex flex-col items-center md:items-start gap-1 text-center md:text-left">
+            <p className="text-[11px] tracking-[0.10em]" style={{ color: '#9C7B68' }} suppressHydrationWarning>
+              &copy; {new Date().getFullYear()} Luxora Interiors. All Rights Reserved.
+            </p>
+            <p className="text-[11px] font-light tracking-[0.06em] leading-[1.6]" style={{ color: '#9C7B68' }}>
+              {luxoraLegalEntity.brandLine}
+            </p>
+          </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] tracking-[0.08em]" style={{ color: '#C9A227' }}>✦</span>
             <span className="text-[11px] font-light tracking-[0.08em]" style={{ color: '#9C7B68' }}>

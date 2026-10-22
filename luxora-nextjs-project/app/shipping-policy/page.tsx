@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection, LegalList } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalList, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function ShippingPolicyPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Shipping &amp; Delivery Policy">
+        <LegalOperatorNotice />
+
         <p className="mb-8">
           Luxora is a design-and-execution studio, not an e-commerce store — we don&apos;t ship parcels to a
           checkout address. Instead, every modular kitchen, wardrobe, furniture piece and finish we design is

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection, LegalList, LegalHighlight } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalList, LegalHighlight, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function RefundPolicyPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Refund Policy">
+        <LegalOperatorNotice />
+
         <LegalHighlight>
           Luxora Interiors operates a strict no-refund policy. Once a booking amount, design fee or any other
           payment has been received against a project, that payment is final and non-refundable under all

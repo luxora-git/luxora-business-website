@@ -21,6 +21,36 @@ export const luxoraContact = {
   },
 } as const;
 
+/**
+ * Legal entity behind the Luxora brand.
+ *
+ * "Luxora" is the brand (and the registered trademark on the logo); Luxora
+ * Technologies Private Limited is the company that operates luxora.in. The
+ * footer, the contact page and every policy page read the company name and
+ * registered address from here, so the legal identity is stated identically
+ * everywhere. Spelling and address are as registered — do not reformat.
+ */
+export const luxoraLegalEntity = {
+  /** Registered company name, exactly as incorporated. */
+  name: 'Luxora Technologies Private Limited',
+  /** Registered office address, as one line. */
+  address:
+    'Plot No. 10/16 & 10/17, 2nd Floor, Shri Gulab Market, Near Hope Hospital, Chitrakoot, Sector 10, Vaishali Nagar, Jaipur 302021',
+  /** Brand-to-company attribution, shown under the footer copyright line. */
+  brandLine: 'Luxora is a brand of Luxora Technologies Private Limited',
+} as const;
+
+/**
+ * Operator notice shown at the top of every policy page. Composed from the
+ * fields above so the company name and address can never drift between the
+ * footer, the contact page and the policies.
+ *
+ * Kept as a plain string rather than inline JSX so the "&" in the address
+ * renders literally instead of needing an HTML entity at each call site.
+ */
+export const luxoraOperatorNotice =
+  `This website is operated by ${luxoraLegalEntity.name}, ${luxoraLegalEntity.address}. ${luxoraLegalEntity.brandLine}.`;
+
 /** The integrated Luxora Interior Estimator — an internal route, not an external tool. */
 export const luxoraPriceCalculatorUrl = '/estimate';
 

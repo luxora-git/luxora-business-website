@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection, LegalList } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalList, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function PrivacyPolicyPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Privacy Policy">
+        <LegalOperatorNotice />
+
         <p className="mb-8">
           This Privacy Policy explains how Luxora Interiors (&quot;Luxora&quot;, &quot;we&quot;, &quot;us&quot;)
           collects, uses and protects the information you share with us when you visit luxora.in, request a

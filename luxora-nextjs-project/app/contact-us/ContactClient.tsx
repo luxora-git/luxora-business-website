@@ -3,7 +3,7 @@
 import { ServicePageShell } from '@/components/v4/service';
 import LegalPageLayout, { LegalSection } from '@/components/v4/common/LegalPageLayout';
 import { useConsultationModal } from '@/components/v4/modal';
-import { luxoraContact } from '@/lib/content/global/contact';
+import { luxoraContact, luxoraLegalEntity } from '@/lib/content/global/contact';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 
 export default function ContactClient() {
@@ -19,6 +19,11 @@ export default function ContactClient() {
 
         <LegalSection title="Studio">
           <p>Jaipur, Rajasthan, India</p>
+        </LegalSection>
+
+        <LegalSection title="Registered Office">
+          <p>{luxoraLegalEntity.name}</p>
+          <p>{luxoraLegalEntity.address}</p>
         </LegalSection>
 
         <LegalSection title="Phone">

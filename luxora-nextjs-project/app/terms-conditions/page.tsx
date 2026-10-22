@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection, LegalList } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalList, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function TermsConditionsPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Terms &amp; Conditions">
+        <LegalOperatorNotice />
+
         <p className="mb-8">
           These Terms &amp; Conditions govern your use of the luxora.in website and any consultation, design or
           execution services you engage from Luxora Interiors. By using this website or booking a consultation, you

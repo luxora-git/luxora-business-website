@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function DisclaimerPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Disclaimer">
+        <LegalOperatorNotice />
+
         <LegalSection title="Design Renders &amp; Photography">
           <p>
             The Design Gallery on this website includes both real, completed Luxora projects and approved AI-assisted

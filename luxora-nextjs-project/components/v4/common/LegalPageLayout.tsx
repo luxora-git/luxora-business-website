@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
+import { luxoraOperatorNotice } from '@/lib/content/global/contact';
 
 export interface LegalPageLayoutProps {
   eyebrow?: string;
@@ -76,5 +77,24 @@ export function LegalHighlight({ children }: { children: ReactNode }) {
         {children}
       </p>
     </div>
+  );
+}
+
+/**
+ * LegalOperatorNotice — names the operating company and its registered office
+ * at the top of every policy page. Rendered as the first child inside
+ * `LegalPageLayout`, above that page's own opening copy.
+ *
+ * Opt-in per page rather than baked into the layout, because the same layout
+ * also backs About, Careers, Contact and Sitemap, which are not policy pages.
+ */
+export function LegalOperatorNotice() {
+  return (
+    <p
+      className="text-[13px] leading-[1.7] mb-8 pb-6 border-b"
+      style={{ color: luxoraColors.mutedBeige, borderColor: 'rgba(180,140,95,0.20)' }}
+    >
+      {luxoraOperatorNotice}
+    </p>
   );
 }

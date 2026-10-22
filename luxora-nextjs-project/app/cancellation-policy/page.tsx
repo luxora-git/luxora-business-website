@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ServicePageShell } from '@/components/v4/service';
-import LegalPageLayout, { LegalSection, LegalList, LegalHighlight } from '@/components/v4/common/LegalPageLayout';
+import LegalPageLayout, { LegalSection, LegalList, LegalHighlight, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export default function CancellationPolicyPage() {
   return (
     <ServicePageShell>
       <LegalPageLayout title="Cancellation Policy">
+        <LegalOperatorNotice />
+
         <LegalHighlight>
           Luxora Interiors operates a strict no-cancellation policy. Once the booking amount has been received, a
           project cannot be cancelled and no refund is issued under any circumstances.
