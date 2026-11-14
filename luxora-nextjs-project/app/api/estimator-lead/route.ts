@@ -9,6 +9,14 @@ import { estimatorStyles } from '@/lib/content/estimator/styles';
 import { estimatorPackages, getRecommendedTier } from '@/lib/content/estimator/packages';
 import { estimatorQuestions } from '@/lib/content/estimator/questions';
 import type { EstimatorCategorySlug } from '@/lib/content/estimator/types';
+import { normalizeIndianMobile, scoreEstimatorLead } from '@/lib/leads/score';
+import {
+  sanitizeAttribution,
+  attributionCommentLines,
+  attributionRows,
+  bitrixSourceFields,
+  describeChannel,
+} from '@/lib/leads/attribution';
 
 /**
  * Estimator lead endpoint — the notification orchestrator. On every valid
@@ -41,6 +49,8 @@ interface EstimatorLeadBody {
   styles: string[];
   answers: Record<string, unknown>;
   packageTier: EstimatorPackageTier;
+  /** UTM / click-ID data captured on landing (lib/leads/attribution.ts). */
+  attribution?: unknown;
 }
 
 const CATEGORY_SLUGS = new Set(['full-home', 'kitchen', 'wardrobe']);
@@ -54,7 +64,7 @@ function isValidBody(body: unknown): body is EstimatorLeadBody {
   const b = body as Record<string, unknown>;
   return (
     typeof b.fullName === 'string' && b.fullName.trim().length > 0 &&
-    typeof b.mobileNumber === 'string' && b.mobileNumber.replace(/\D/g, '').length >= 10 &&
+    typeof b.mobileNumber === 'string' && normalizeIndianMobile(b.mobileNumber) !== undefined &&
     typeof b.city === 'string' && b.city.trim().length > 0 &&
     typeof b.category === 'string' && CATEGORY_SLUGS.has(b.category) &&
     typeof b.packageTier === 'string' && TIER_SLUGS.has(b.packageTier) &&
@@ -66,8 +76,13 @@ function isValidBody(body: unknown): body is EstimatorLeadBody {
 
 /** Human-readable CRM note / recovery payload — same shared summary
  * builder the reveal screen and email use. */
-function buildComments(body: EstimatorLeadBody): string {
+function buildComments(
+  body: EstimatorLeadBody,
+  score: ReturnType<typeof scoreEstimatorLead>,
+  attribution: ReturnType<typeof sanitizeAttribution>,
+): string {
   const lines: string[] = ['=== LUXORA ESTIMATOR LEAD ==='];
+  lines.push(`Lead Grade: ${score.grade} (${score.label}) — ${score.reasons.join('; ')}`);
 
   for (const item of buildEstimateSummaryItems(body.category, body.styles, body.answers, body.packageTier)) {
     lines.push(`${item.label}: ${item.value}`);
@@ -81,6 +96,7 @@ function buildComments(body: EstimatorLeadBody): string {
   lines.push(`Phone: ${body.mobileNumber}`);
   if (body.email) lines.push(`Email: ${body.email}`);
   lines.push(`WhatsApp Updates: ${body.whatsappConsent ? 'Yes' : 'No'}`);
+  lines.push(...attributionCommentLines(attribution));
 
   return lines.join('\n');
 }
@@ -114,7 +130,15 @@ export async function POST(request: Request) {
   }
 
   const categoryLabel = estimatorCategories.find((c) => c.slug === body.category)?.label ?? body.category;
-  const comments = buildComments(body);
+  body.mobileNumber = normalizeIndianMobile(body.mobileNumber) as string;
+  const attribution = sanitizeAttribution(body.attribution);
+  const channel = describeChannel(attribution);
+  const score = scoreEstimatorLead({
+    estimateMin: calculateEstimateRange(body.category, body.answers, body.packageTier).min,
+    timeline: body.timeline,
+    city: body.city,
+  });
+  const comments = buildComments(body, score, attribution);
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined;
   const userAgent = request.headers.get('user-agent') ?? undefined;
 
@@ -125,11 +149,12 @@ export async function POST(request: Request) {
   if (isBitrix24Configured()) {
     try {
       const result = await createBitrix24Lead({
-        title: `Website Estimator | ${categoryLabel} | ${body.fullName}`,
+        title: `[${score.grade} · ${score.label}] Estimator | ${categoryLabel} | ${channel} | ${body.fullName}`,
         name: body.fullName,
         phone: body.mobileNumber,
         email: body.email,
         comments,
+        ...bitrixSourceFields(attribution),
       });
       crmStatus = 'created';
       leadId = result.id;
@@ -164,6 +189,8 @@ export async function POST(request: Request) {
           estimatorPackages.find((p) => p.slug === getRecommendedTier(body.styles))?.name ?? getRecommendedTier(body.styles),
         range,
         summaryItems: buildEstimateSummaryItems(body.category, body.styles, body.answers, body.packageTier),
+        leadGrade: `${score.grade} — ${score.label}`,
+        sourceRows: attributionRows(attribution),
         meta: { submittedAt, requestId, crmStatus, leadId, ip, userAgent },
       });
       await sendNotificationEmail(email);
@@ -192,8 +219,11 @@ export async function POST(request: Request) {
 
   /* ── Structured status line — every request ───────────────────── */
   console.log(
-    JSON.stringify({ ts: new Date().toISOString(), event: 'estimator-lead', requestId, crmStatus, emailStatus, leadId: leadId ?? null }),
+    JSON.stringify({ ts: new Date().toISOString(), event: 'estimator-lead', requestId, crmStatus, emailStatus, leadId: leadId ?? null, grade: score.grade, channel }),
   );
 
-  return NextResponse.json({ ok: true, crm: crmStatus, email: emailStatus, ...(leadId !== undefined ? { leadId } : {}) }, { status: 200 });
+  return NextResponse.json(
+    { ok: true, requestId, leadGrade: score.grade, crm: crmStatus, email: emailStatus, ...(leadId !== undefined ? { leadId } : {}) },
+    { status: 200 },
+  );
 }

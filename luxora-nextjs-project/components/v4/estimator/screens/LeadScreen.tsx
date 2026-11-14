@@ -5,6 +5,9 @@ import EstimatorStepShell from '../EstimatorStepShell';
 import GalleryFilterChip from '@/components/v4/gallery/filters/GalleryFilterChip';
 import { useEstimatorFlow } from '../useEstimatorFlow';
 import { submitEstimatorLead, EstimatorLeadSubmissionError } from '@/lib/api/estimatorLead';
+import { getAttribution } from '@/lib/leads/attribution';
+import { normalizeIndianMobile } from '@/lib/leads/score';
+import { trackLead } from '@/lib/analytics/track';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import type { EstimatorPackageTier } from '@/lib/content/estimator/pricing';
 import type { EstimatorCategorySlug } from '@/lib/content/estimator/types';
@@ -56,14 +59,15 @@ export default function LeadScreen() {
   if (!category || !packageTier) return null;
 
   const cleanedMobile = mobileNumber.replace(/\D/g, '');
-  const isValid = fullName.trim().length > 0 && cleanedMobile.length === 10 && city.trim().length > 0;
+  const normalizedMobile = normalizeIndianMobile(cleanedMobile);
+  const isValid = fullName.trim().length > 0 && normalizedMobile !== undefined && city.trim().length > 0;
 
   const validateField = (field: keyof FieldErrors) => {
     setErrors((prev) => {
       const next = { ...prev };
       if (field === 'fullName') next.fullName = fullName.trim() ? undefined : 'Please tell us your name.';
       if (field === 'mobileNumber')
-        next.mobileNumber = cleanedMobile.length === 10 ? undefined : 'Please enter a valid 10-digit mobile number.';
+        next.mobileNumber = normalizedMobile ? undefined : 'Please enter a valid 10-digit mobile number.';
       if (field === 'city') next.city = city.trim() ? undefined : 'Please tell us your city.';
       return next;
     });
@@ -76,7 +80,7 @@ export default function LeadScreen() {
 
     const lead = {
       fullName: fullName.trim(),
-      mobileNumber: cleanedMobile,
+      mobileNumber: normalizedMobile as string,
       city: city.trim(),
       email: email.trim() || undefined,
       timeline: timeline ?? undefined,
@@ -84,12 +88,19 @@ export default function LeadScreen() {
     };
 
     try {
-      await submitEstimatorLead({
+      const result = await submitEstimatorLead({
         ...lead,
         category: category as EstimatorCategorySlug,
         styles,
         answers,
         packageTier: packageTier as EstimatorPackageTier,
+        attribution: getAttribution(),
+      });
+      trackLead({
+        formType: 'estimator',
+        grade: result.leadGrade,
+        eventId: result.requestId,
+        params: { project_type: category, package_tier: packageTier, timeline: timeline ?? undefined },
       });
       setLead(lead);
       goToScreen('proposal');

@@ -15,7 +15,21 @@ export interface ConsultationFormData {
   propertyType: string;
   projectType: string;
   budgetRange: string;
+  timeline: string;
   message?: string;
+}
+
+/** What the server tells the page after accepting a request. */
+export interface ConsultationResult {
+  requestId?: string;
+  leadGrade?: 'A' | 'B' | 'C';
+}
+
+/** Extra fields sent alongside the visible form. */
+export interface ConsultationSubmitExtras {
+  attribution?: unknown;
+  /** Honeypot value — always '' for real visitors. */
+  website?: string;
 }
 
 export class ConsultationSubmissionError extends Error {}
@@ -23,13 +37,16 @@ export class ConsultationSubmissionError extends Error {}
 /** POSTs the consultation request to `/api/consultation`. Only rejects on a
  * network failure or a malformed-payload response — a real backend/CRM
  * outage is handled server-side and still returns 200. */
-export async function submitConsultationRequest(data: ConsultationFormData): Promise<void> {
+export async function submitConsultationRequest(
+  data: ConsultationFormData,
+  extras: ConsultationSubmitExtras = {},
+): Promise<ConsultationResult> {
   let response: Response;
   try {
     response = await fetch('/api/consultation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, ...extras }),
     });
   } catch {
     throw new ConsultationSubmissionError('Network error — please check your connection and try again.');
@@ -41,4 +58,7 @@ export async function submitConsultationRequest(data: ConsultationFormData): Pro
       body?.error ?? 'Something went wrong submitting your request. Please try again or call us directly.',
     );
   }
+
+  const result = await response.json().catch(() => null);
+  return { requestId: result?.requestId, leadGrade: result?.leadGrade };
 }

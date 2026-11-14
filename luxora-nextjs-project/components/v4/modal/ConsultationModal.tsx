@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { luxoraContact } from '@/lib/content/global/contact';
 import { submitConsultationRequest, ConsultationSubmissionError, type ConsultationFormData } from '@/lib/api/consultation';
+import { CONSULTATION_BUDGETS, CONSULTATION_TIMELINES, normalizeIndianMobile } from '@/lib/leads/score';
+import { getAttribution } from '@/lib/leads/attribution';
+import { trackLead } from '@/lib/analytics/track';
 
 export interface ConsultationModalProps {
   isOpen: boolean;
@@ -15,7 +18,9 @@ type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 
 const PROPERTY_TYPES = ['Apartment', 'Independent House / Villa', 'Office / Commercial', 'Other'];
 const PROJECT_TYPES = ['Full Home Interior', 'Modular Kitchen', 'Designer Wardrobes', 'Single Room', 'Renovation', 'Office Interior', 'Other'];
-const BUDGET_RANGES = ['Under ₹15L', '₹15L – ₹30L', '₹30L – ₹50L', '₹50L – ₹75L', '₹75L+'];
+/** Budget and timeline options live with the lead-scoring rules (lib/leads/score.ts) so the two never drift apart. */
+const BUDGET_RANGES = CONSULTATION_BUDGETS.map((b) => b.label);
+const TIMELINES = CONSULTATION_TIMELINES.map((t) => t.label);
 
 const EMPTY_FORM: ConsultationFormData = {
   fullName: '',
@@ -25,6 +30,7 @@ const EMPTY_FORM: ConsultationFormData = {
   propertyType: '',
   projectType: '',
   budgetRange: '',
+  timeline: '',
   message: '',
 };
 
@@ -37,6 +43,7 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
   const [agreed, setAgreed] = useState(false);
   const [state, setState] = useState<SubmitState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
   // ESC closes
   useEffect(() => {
@@ -58,6 +65,7 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
     const t = setTimeout(() => {
       setForm(EMPTY_FORM);
       setAgreed(false);
+      setHoneypot('');
       setState('idle');
       setErrorMessage('');
     }, 400);
@@ -72,10 +80,26 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
     e.preventDefault();
     if (!agreed || state === 'submitting') return;
 
+    const mobileNumber = normalizeIndianMobile(form.mobileNumber);
+    if (!mobileNumber) {
+      setState('error');
+      setErrorMessage('Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
     setState('submitting');
     setErrorMessage('');
     try {
-      await submitConsultationRequest(form);
+      const result = await submitConsultationRequest(
+        { ...form, mobileNumber },
+        { attribution: getAttribution(), website: honeypot },
+      );
+      trackLead({
+        formType: 'consultation',
+        grade: result.leadGrade,
+        eventId: result.requestId,
+        params: { project_type: form.projectType, property_type: form.propertyType, budget: form.budgetRange, timeline: form.timeline },
+      });
       setState('success');
     } catch (err) {
       setState('error');
@@ -176,7 +200,9 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                       <input
                         required
                         type="tel"
-                        placeholder="Mobile Number"
+                        inputMode="numeric"
+                        autoComplete="tel"
+                        placeholder="Mobile Number (10 digits)"
                         value={form.mobileNumber}
                         onChange={updateField('mobileNumber')}
                         className={fieldClass}
@@ -220,12 +246,35 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                       </select>
                     </div>
 
-                    <select required value={form.budgetRange} onChange={updateField('budgetRange')} className={fieldClass} style={fieldStyle}>
-                      <option value="" disabled>Budget Range</option>
-                      {BUDGET_RANGES.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <select required value={form.budgetRange} onChange={updateField('budgetRange')} className={fieldClass} style={fieldStyle}>
+                        <option value="" disabled>Budget Range</option>
+                        {BUDGET_RANGES.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                      <select required value={form.timeline} onChange={updateField('timeline')} className={fieldClass} style={fieldStyle}>
+                        <option value="" disabled>Planned Start</option>
+                        {TIMELINES.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Honeypot — invisible to people, filled in by form-spamming bots. */}
+                    <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                      <label>
+                        Website
+                        <input
+                          type="text"
+                          name="website"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={honeypot}
+                          onChange={(e) => setHoneypot(e.target.value)}
+                        />
+                      </label>
+                    </div>
 
                     <textarea
                       placeholder="Message (optional)"

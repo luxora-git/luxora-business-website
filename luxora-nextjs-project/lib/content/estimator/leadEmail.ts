@@ -29,6 +29,10 @@ export interface EstimatorLeadEmailInput {
   range: EstimateRange;
   /** Every question + answer collected, in flow order. */
   summaryItems: EstimateSummaryItem[];
+  /** e.g. "A — Hot" (lib/leads/score.ts). */
+  leadGrade?: string;
+  /** Channel / campaign / click-ID rows (lib/leads/attribution.ts). */
+  sourceRows?: [string, string | undefined][];
   meta: {
     submittedAt: Date;
     requestId: string;
@@ -81,6 +85,9 @@ export function buildEstimatorLeadEmail(input: EstimatorLeadEmailInput): { subje
 
         ${sectionHeading('Questions & Answers')}
         ${dataSection(input.summaryItems.map((item) => [item.label, item.value] as [string, string]))}
+
+        ${sectionHeading('Lead Quality & Source')}
+        ${dataSection([['Lead Grade', input.leadGrade], ...(input.sourceRows ?? [])])}
 
         ${sectionHeading('Lead Summary')}
         ${dataSection([

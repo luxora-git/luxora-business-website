@@ -17,8 +17,13 @@ export interface ConsultationLeadEmailInput {
     propertyType: string;
     projectType: string;
     budgetRange: string;
+    timeline?: string;
     message?: string;
   };
+  /** e.g. "A — Hot" (lib/leads/score.ts). */
+  leadGrade?: string;
+  /** Channel / campaign / click-ID rows (lib/leads/attribution.ts). */
+  sourceRows?: [string, string | undefined][];
   meta: {
     submittedAt: Date;
     requestId: string;
@@ -37,7 +42,8 @@ export function buildConsultationLeadEmail(input: ConsultationLeadEmailInput): {
     timeZone: 'Asia/Kolkata',
   }).format(meta.submittedAt);
 
-  const subject = `New Consultation Request — ${lead.fullName} · ${lead.city}`;
+  const gradePrefix = input.leadGrade ? `[${input.leadGrade}] ` : '';
+  const subject = `${gradePrefix}New Consultation Request — ${lead.fullName} · ${lead.city}`;
 
   const bodyHtml = `
         ${sectionHeading('Customer Details')}
@@ -53,8 +59,12 @@ export function buildConsultationLeadEmail(input: ConsultationLeadEmailInput): {
           ['Property Type', lead.propertyType],
           ['Project Type', lead.projectType],
           ['Budget Range', lead.budgetRange],
+          ['Timeline', lead.timeline],
           ['Message', lead.message],
         ])}
+
+        ${sectionHeading('Lead Quality & Source')}
+        ${dataSection([['Lead Grade', input.leadGrade], ...(input.sourceRows ?? [])])}
 
         ${sectionHeading('Lead Summary')}
         ${dataSection([

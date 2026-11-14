@@ -23,6 +23,16 @@ export interface BitrixLeadInput {
   email?: string;
   comments?: string;
   sourceId?: string;
+  /** Free-text source shown on the lead card, e.g. "Google Ads · luxora-lead-campaign". */
+  sourceDescription?: string;
+  /** Standard Bitrix24 lead UTM fields. */
+  utm?: {
+    source?: string;
+    medium?: string;
+    campaign?: string;
+    content?: string;
+    term?: string;
+  };
 }
 
 export class Bitrix24ConfigError extends Error {}
@@ -57,6 +67,12 @@ export async function createBitrix24Lead(lead: BitrixLeadInput): Promise<{ id: n
       ...(lead.email ? { EMAIL: [{ VALUE: lead.email, VALUE_TYPE: 'WORK' }] } : {}),
       COMMENTS: lead.comments ?? '',
       SOURCE_ID: lead.sourceId ?? process.env.BITRIX24_LEAD_SOURCE_ID ?? 'WEB',
+      ...(lead.sourceDescription ? { SOURCE_DESCRIPTION: lead.sourceDescription } : {}),
+      ...(lead.utm?.source ? { UTM_SOURCE: lead.utm.source } : {}),
+      ...(lead.utm?.medium ? { UTM_MEDIUM: lead.utm.medium } : {}),
+      ...(lead.utm?.campaign ? { UTM_CAMPAIGN: lead.utm.campaign } : {}),
+      ...(lead.utm?.content ? { UTM_CONTENT: lead.utm.content } : {}),
+      ...(lead.utm?.term ? { UTM_TERM: lead.utm.term } : {}),
     },
     params: { REGISTER_SOURCED_LEAD: 'Y' },
   };

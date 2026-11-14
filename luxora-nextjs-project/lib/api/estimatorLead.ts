@@ -18,11 +18,18 @@ export interface EstimatorLeadPayload {
   styles: string[];
   answers: Record<string, unknown>;
   packageTier: string;
+  /** UTM / click-ID data captured on landing (lib/leads/attribution.ts). */
+  attribution?: unknown;
+}
+
+export interface EstimatorLeadResult {
+  requestId?: string;
+  leadGrade?: 'A' | 'B' | 'C';
 }
 
 export class EstimatorLeadSubmissionError extends Error {}
 
-export async function submitEstimatorLead(payload: EstimatorLeadPayload): Promise<void> {
+export async function submitEstimatorLead(payload: EstimatorLeadPayload): Promise<EstimatorLeadResult> {
   let response: Response;
   try {
     response = await fetch('/api/estimator-lead', {
@@ -40,4 +47,7 @@ export async function submitEstimatorLead(payload: EstimatorLeadPayload): Promis
       body?.error ?? 'Something went wrong. Please try again or call us directly.',
     );
   }
+
+  const result = await response.json().catch(() => null);
+  return { requestId: result?.requestId, leadGrade: result?.leadGrade };
 }

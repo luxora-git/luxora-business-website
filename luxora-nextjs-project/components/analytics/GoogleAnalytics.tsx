@@ -1,18 +1,12 @@
 import Script from 'next/script';
+import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID } from '@/lib/analytics/config';
 
 /**
- * GA4 measurement ID for luxora.in.
- *
- * This is a public identifier — it ships to the browser inside the tag itself,
- * so it lives in source rather than an env var. (The project has no
- * NEXT_PUBLIC_* configuration to slot it into, and an env var that silently
- * goes missing on Vercel would drop analytics without any build error.)
- */
-const GA_MEASUREMENT_ID = 'G-7XMCC0HDJG';
-
-/**
- * GoogleAnalytics — the GA4 gtag.js tag, rendered once from the root layout so
- * every route in the app is covered without per-page wiring.
+ * GoogleAnalytics — the gtag.js tag, rendered once from the root layout so
+ * every route in the app is covered without per-page wiring. Configures the
+ * GA4 property and, once GOOGLE_ADS_ID is filled in (lib/analytics/config.ts),
+ * the Google Ads account on the same tag so lead conversions can be sent to
+ * it (see lib/analytics/track.ts).
  *
  * Strategy: `afterInteractive`, not `beforeInteractive`. Google's own snippet
  * says "immediately after <head>", but in the App Router a raw <script> in the
@@ -27,6 +21,8 @@ const GA_MEASUREMENT_ID = 'G-7XMCC0HDJG';
 export default function GoogleAnalytics() {
   if (process.env.NODE_ENV !== 'production') return null;
 
+  const adsConfig = GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : '';
+
   return (
     <>
       <Script
@@ -37,9 +33,11 @@ export default function GoogleAnalytics() {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
           gtag('js', new Date());
 
           gtag('config', '${GA_MEASUREMENT_ID}');
+          ${adsConfig}
         `}
       </Script>
     </>
