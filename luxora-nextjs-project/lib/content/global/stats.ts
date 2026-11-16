@@ -10,8 +10,14 @@
 export const luxoraStats = {
   /** Headline "homes/projects delivered" figure, shown as "500+". */
   homesDelivered: '500+',
-  /** Aggregate client rating out of 5, shown as "4.9★". */
-  clientRating: '4.9',
+  /**
+   * Aggregate client rating out of 5, shown as "4.7★". Must match the public
+   * Google Business Profile, since ads and visitors can check it there
+   * (4.7 from 192 Google reviews as of 14 Nov 2026). Update from Google, not by hand.
+   */
+  clientRating: '4.7',
+  /** Number of Google reviews behind clientRating. Update from Google together with the rating. */
+  googleReviewCount: '192',
   /** Years Luxora has been operating, shown as "10+". */
   yearsExperience: '10+',
   /** Cities served, shown as "15". */

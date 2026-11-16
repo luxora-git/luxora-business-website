@@ -10,7 +10,8 @@
 export interface ConsultationFormData {
   fullName: string;
   mobileNumber: string;
-  email: string;
+  /** Optional for the landing-page form; the consultation modal still requires it. */
+  email?: string;
   city: string;
   propertyType: string;
   projectType: string;

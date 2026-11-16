@@ -10,6 +10,8 @@ export interface GlobalClosingCTAProps {
   description: string;
   image: string;
   imageAlt: string;
+  /** Optional DOM id on the section (e.g. so StickyConsultationCTA can observe it). */
+  id?: string;
 }
 
 /**
@@ -28,9 +30,10 @@ export default function GlobalClosingCTA({
   description,
   image,
   imageAlt,
+  id,
 }: GlobalClosingCTAProps) {
   return (
-    <section className="relative overflow-hidden">
+    <section id={id} className="relative overflow-hidden">
       <div className="relative h-[560px] md:h-[640px] 3xl:h-[720px] 4xl:h-[780px]">
         <img src={image} alt={imageAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <div

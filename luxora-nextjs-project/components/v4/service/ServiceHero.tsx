@@ -20,6 +20,7 @@ export default function ServiceHero({ data, breadcrumbItems }: ServiceHeroProps)
       heading={data.heading}
       headingItalic={data.headingItalic}
       description={data.description}
+      id="v4-service-hero"
     />
   );
 }

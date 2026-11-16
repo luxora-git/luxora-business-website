@@ -94,7 +94,9 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
         { ...form, mobileNumber },
         { attribution: getAttribution(), website: honeypot },
       );
-      trackLead({
+      // Only a lead the server accepted (it returns a requestId) counts as a
+      // conversion; the honeypot path returns none, so spam is never tracked.
+      if (result.requestId) trackLead({
         formType: 'consultation',
         grade: result.leadGrade,
         eventId: result.requestId,

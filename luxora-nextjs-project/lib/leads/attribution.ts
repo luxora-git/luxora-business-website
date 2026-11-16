@@ -30,6 +30,8 @@ export type LeadAttribution = Partial<Record<ParamKey, string>> & {
   referrer?: string;
   /** ISO timestamp the attribution was captured. */
   captured_at?: string;
+  /** Short visitor reference (e.g. LX-7F3A2C), also put in WhatsApp prefills so a chat can be matched to its source. */
+  ref?: string;
 };
 
 const STORAGE_KEY = 'luxora_attribution_v1';
@@ -45,7 +47,9 @@ function readStored(): LeadAttribution | undefined {
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as LeadAttribution;
     const age = parsed.captured_at ? Date.now() - Date.parse(parsed.captured_at) : Infinity;
-    return age <= MAX_AGE_MS ? parsed : undefined;
+    if (age <= MAX_AGE_MS) return parsed;
+    window.localStorage.removeItem(STORAGE_KEY);
+    return undefined;
   } catch {
     return undefined;
   }
@@ -105,15 +109,41 @@ export function captureAttribution(): void {
   }
 }
 
-/** The stored attribution to send with a lead, if any. */
+const REF_KEY = 'luxora_ref_v1';
+
+/**
+ * A short, random, per-browser reference such as "LX-7F3A2C". It contains
+ * no personal data, so it is safe to put in a WhatsApp prefill; the same ref
+ * is sent with form leads, letting sales match a WhatsApp chat to the ad
+ * source recorded for that browser.
+ */
+export function getVisitorRef(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const existing = window.localStorage.getItem(REF_KEY);
+    if (existing && /^LX-[0-9A-F]{6}$/.test(existing)) return existing;
+    const bytes = new Uint8Array(3);
+    window.crypto.getRandomValues(bytes);
+    const ref = `LX-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+    window.localStorage.setItem(REF_KEY, ref);
+    return ref;
+  } catch {
+    return '';
+  }
+}
+
+/** The stored attribution to send with a lead (always carrying the visitor ref). */
 export function getAttribution(): LeadAttribution | undefined {
   if (typeof window === 'undefined') return undefined;
-  return readStored();
+  const ref = getVisitorRef() || undefined;
+  const stored = readStored();
+  if (!stored && !ref) return undefined;
+  return { ...stored, ref };
 }
 
 /* ── Server ──────────────────────────────────────────────────────── */
 
-const ALLOWED_KEYS: readonly string[] = [...ATTRIBUTION_PARAM_KEYS, 'landing_page', 'referrer', 'captured_at'];
+const ALLOWED_KEYS: readonly string[] = [...ATTRIBUTION_PARAM_KEYS, 'landing_page', 'referrer', 'captured_at', 'ref'];
 
 /** Keeps only known keys with short string values; anything else is dropped. */
 export function sanitizeAttribution(input: unknown): LeadAttribution | undefined {
@@ -128,6 +158,8 @@ export function sanitizeAttribution(input: unknown): LeadAttribution | undefined
 }
 
 const META_SOURCES = new Set(['facebook', 'fb', 'instagram', 'ig', 'meta']);
+/** utm_medium values that mean a paid click. Tag Meta ads with utm_medium=paid_social. */
+const PAID_MEDIUMS = new Set(['cpc', 'ppc', 'paid', 'paid_social', 'paidsocial', 'paid-social']);
 
 /** Human-readable channel, e.g. "Google Ads", "Meta Ads", "Organic (google.com)". */
 export function describeChannel(attr: LeadAttribution | undefined): string {
@@ -139,7 +171,11 @@ export function describeChannel(attr: LeadAttribution | undefined): string {
     return 'Google Ads';
   }
   if (attr.fbclid || (source && META_SOURCES.has(source))) {
-    return medium === 'organic' || medium === 'social' ? 'Meta (organic social)' : 'Meta Ads';
+    // Facebook/Instagram add fbclid to organic links too, so only a paid
+    // utm_medium proves an ad click.
+    if (medium && PAID_MEDIUMS.has(medium)) return 'Meta Ads';
+    if (medium === 'organic' || medium === 'social') return 'Meta (organic social)';
+    return 'Meta (ad or organic, untagged)';
   }
   if (source) return `Campaign: ${attr.utm_source}${attr.utm_medium ? ` / ${attr.utm_medium}` : ''}`;
   if (attr.referrer) {
@@ -160,6 +196,7 @@ export function attributionRows(attr: LeadAttribution | undefined): [string, str
     ['Landing Page', attr?.landing_page],
     ['Google Click ID', attr?.gclid ?? attr?.gbraid ?? attr?.wbraid],
     ['Meta Click ID', attr?.fbclid],
+    ['Visitor ref', attr?.ref],
   ];
 }
 
@@ -175,7 +212,9 @@ export function bitrixSourceFields(attr: LeadAttribution | undefined): {
   const channel = describeChannel(attr);
   const isGoogleClick = Boolean(attr?.gclid || attr?.gbraid || attr?.wbraid);
   const source = attr?.utm_source ?? (isGoogleClick ? 'google' : attr?.fbclid ? 'facebook' : undefined);
-  const medium = attr?.utm_medium ?? (isGoogleClick || attr?.fbclid ? 'cpc' : undefined);
+  // gclid/gbraid/wbraid only exist on Google ad clicks; fbclid also appears on
+  // organic Meta links, so it never implies a paid medium.
+  const medium = attr?.utm_medium ?? (isGoogleClick ? 'cpc' : undefined);
   return {
     sourceDescription: [channel, attr?.utm_campaign].filter(Boolean).join(' · '),
     utm: { source, medium, campaign: attr?.utm_campaign, content: attr?.utm_content, term: attr?.utm_term },

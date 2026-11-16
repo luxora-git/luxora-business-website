@@ -6,8 +6,8 @@
  *   • Google Ads   `conversion` to GOOGLE_ADS_ID/GOOGLE_ADS_LEAD_LABEL (when set)
  *   • Meta Pixel   `Lead` (when META_PIXEL_ID is set)
  *
- * Fired only after the server accepted the lead, with a value by lead grade
- * so bidding learns which leads matter. The server's requestId is passed as
+ * Fired only after the server accepted the lead. GA4 records every lead;
+ * Google Ads and Meta receive only A/B-grade (qualified) leads, valued by grade. The server's requestId is passed as
  * transaction_id / eventID so a retry is never double-counted and a future
  * server-side upload (Meta Conversions API, Google offline conversions) can
  * be de-duplicated against the browser event.
@@ -50,7 +50,12 @@ export function trackLead({ formType, grade, eventId, params = {} }: LeadEventIn
       ...clean,
     });
 
-    if (GOOGLE_ADS_ID && GOOGLE_ADS_LEAD_LABEL) {
+    // Only qualified (A/B) leads are reported to the ad platforms, so their
+    // bidding learns to find ₹18L+ Jaipur homeowners rather than any form
+    // fill. Every lead, C included, is still recorded in GA4 above.
+    const qualified = grade === 'A' || grade === 'B';
+
+    if (qualified && GOOGLE_ADS_ID && GOOGLE_ADS_LEAD_LABEL) {
       window.gtag?.('event', 'conversion', {
         send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ADS_LEAD_LABEL}`,
         value,
@@ -59,7 +64,7 @@ export function trackLead({ formType, grade, eventId, params = {} }: LeadEventIn
       });
     }
 
-    if (META_PIXEL_ID) {
+    if (qualified && META_PIXEL_ID) {
       window.fbq?.(
         'track',
         'Lead',
@@ -72,11 +77,15 @@ export function trackLead({ formType, grade, eventId, params = {} }: LeadEventIn
   }
 }
 
-/** Phone / WhatsApp link taps — a secondary signal, never a primary conversion. */
-export function trackContactClick(method: 'phone' | 'whatsapp'): void {
+/**
+ * Phone / WhatsApp link taps — a secondary signal, never a primary conversion.
+ * `location` names where on the page the tap happened (e.g. "lp_hero",
+ * "floating_button"), read from the link's data-contact-location attribute.
+ */
+export function trackContactClick(method: 'phone' | 'whatsapp', location?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.gtag?.('event', 'contact_click', { method });
+    window.gtag?.('event', 'contact_click', { method, ...(location ? { contact_location: location } : {}) });
     if (META_PIXEL_ID) window.fbq?.('track', 'Contact', { method });
   } catch {
     /* ignore */

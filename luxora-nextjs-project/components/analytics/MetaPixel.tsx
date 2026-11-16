@@ -4,7 +4,7 @@ import { META_PIXEL_ID } from '@/lib/analytics/config';
 /**
  * Meta Pixel base code — renders nothing until META_PIXEL_ID is filled in
  * (lib/analytics/config.ts). Fires the initial PageView; later in-app
- * navigations are reported by AttributionTracker, and the Lead event by
+ * navigations are tracked by the pixel's own history (pushState) tracking, and the Lead event by
  * lib/analytics/track.ts after a successful form submission.
  *
  * Production only, same as GoogleAnalytics.

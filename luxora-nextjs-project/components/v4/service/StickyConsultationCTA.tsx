@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { luxoraContact } from '@/lib/content/global/contact';
 import { useConsultationModal } from '../modal';
+import { useWhatsAppHref } from '@/lib/leads/whatsapp';
 
 export interface StickyConsultationCTAProps {
   /** The id of the Final CTA section — the sticky bar hides while it's in view. */
@@ -23,6 +24,7 @@ export interface StickyConsultationCTAProps {
  */
 export default function StickyConsultationCTA({ finalCtaSectionId, heroSectionId }: StickyConsultationCTAProps) {
   const { open: openConsultationModal } = useConsultationModal();
+  const whatsappHref = useWhatsAppHref('Hi Luxora, I would like to discuss full home interior design for my home.');
   const [pastHero, setPastHero] = useState(false);
   const [finalCtaVisible, setFinalCtaVisible] = useState(false);
   const observers = useRef<IntersectionObserver[]>([]);
@@ -73,6 +75,7 @@ export default function StickyConsultationCTA({ finalCtaSectionId, heroSectionId
       >
         <a
           href={luxoraContact.phone.href}
+          data-contact-location="service_sticky"
           className="flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 hover:bg-[rgba(44,31,20,0.06)]"
           style={{ color: luxoraColors.espresso }}
           aria-label={`Call Luxora at ${luxoraContact.phone.display}`}
@@ -82,7 +85,8 @@ export default function StickyConsultationCTA({ finalCtaSectionId, heroSectionId
           </svg>
         </a>
         <a
-          href={luxoraContact.whatsapp.href}
+          href={whatsappHref}
+          data-contact-location="service_sticky"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 hover:bg-[rgba(44,31,20,0.06)]"
@@ -119,6 +123,7 @@ export default function StickyConsultationCTA({ finalCtaSectionId, heroSectionId
       >
         <a
           href={luxoraContact.phone.href}
+          data-contact-location="service_sticky"
           className="flex items-center justify-center w-12 flex-shrink-0 rounded-full"
           style={{ border: '1.5px solid rgba(44,31,20,0.18)', color: luxoraColors.espresso }}
           aria-label={`Call Luxora at ${luxoraContact.phone.display}`}
@@ -128,7 +133,8 @@ export default function StickyConsultationCTA({ finalCtaSectionId, heroSectionId
           </svg>
         </a>
         <a
-          href={luxoraContact.whatsapp.href}
+          href={whatsappHref}
+          data-contact-location="service_sticky"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center w-12 flex-shrink-0 rounded-full"

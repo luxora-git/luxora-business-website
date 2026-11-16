@@ -25,8 +25,9 @@ export default function PrivacyPolicyPage() {
           <LegalList
             items={[
               'Contact details you provide through our consultation form or by calling/emailing/WhatsApping us — name, phone number, email address and city',
-              'Project details you share with us — property type, project type, budget range and any message you add',
+              'Project details you share with us — property type, project type, budget range, planned start date and any message you add',
               'Basic usage data collected automatically, such as pages viewed and general device/browser information',
+              'How you found us — for example the advertising campaign, search keyword or ad click identifier in the link you arrived from',
             ]}
           />
         </LegalSection>
@@ -47,6 +48,33 @@ export default function PrivacyPolicyPage() {
             We do not sell your personal information. Consultation requests submitted through our website are
             recorded in our internal CRM system so our design team can follow up with you — we do not share your
             details with unrelated third parties for marketing purposes.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="Cookies, Analytics and Advertising">
+          <p className="mb-4">
+            We use a small number of third-party tools to understand how visitors use our website and to measure
+            whether our advertising works:
+          </p>
+          <LegalList
+            items={[
+              'Google Analytics, to count visits and see which pages are useful',
+              'Google Ads and Meta (Facebook and Instagram) measurement tags, to record when someone who clicked one of our ads sends us an enquiry, so we can show our ads to people more likely to be interested',
+              'Your browser’s local storage, to remember for up to 90 days which campaign or ad brought you to our site, so that this source can be attached to any enquiry you send',
+            ]}
+          />
+          <p className="mt-4">
+            These tools may set cookies or similar identifiers on your device. When you send an enquiry, the source
+            information above is stored with it in our CRM. You can limit this by blocking cookies in your browser
+            settings, or by managing ad personalisation in your{' '}
+            <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer" className="underline">
+              Google
+            </a>{' '}
+            and{' '}
+            <a href="https://www.facebook.com/adpreferences/" target="_blank" rel="noopener noreferrer" className="underline">
+              Meta
+            </a>{' '}
+            account settings.
           </p>
         </LegalSection>
 

@@ -96,7 +96,7 @@ export default function LeadScreen() {
         packageTier: packageTier as EstimatorPackageTier,
         attribution: getAttribution(),
       });
-      trackLead({
+      if (result.requestId) trackLead({
         formType: 'estimator',
         grade: result.leadGrade,
         eventId: result.requestId,

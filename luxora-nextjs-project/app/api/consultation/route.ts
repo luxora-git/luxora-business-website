@@ -38,7 +38,8 @@ import {
 interface ConsultationPayload {
   fullName: string;
   mobileNumber: string;
-  email: string;
+  /** Optional: the landing-page form does not ask for it. Validated when present. */
+  email?: string;
   city: string;
   propertyType: string;
   projectType: string;
@@ -60,7 +61,7 @@ function isValidPayload(body: unknown): body is ConsultationPayload {
   return (
     typeof b.fullName === 'string' && b.fullName.trim().length > 0 &&
     typeof b.mobileNumber === 'string' && normalizeIndianMobile(b.mobileNumber) !== undefined &&
-    typeof b.email === 'string' && EMAIL_PATTERN.test(b.email) &&
+    (b.email === undefined || b.email === '' || (typeof b.email === 'string' && EMAIL_PATTERN.test(b.email))) &&
     typeof b.city === 'string' && b.city.trim().length > 0 &&
     typeof b.propertyType === 'string' && b.propertyType.trim().length > 0 &&
     typeof b.projectType === 'string' && b.projectType.trim().length > 0 &&
@@ -108,6 +109,8 @@ export async function POST(request: Request) {
   /* Bots that fill the hidden honeypot get a normal-looking success and are dropped. */
   if (typeof body.website === 'string' && body.website.trim() !== '') {
     console.warn(JSON.stringify({ ts: submittedAt.toISOString(), event: 'consultation', requestId, status: 'honeypot' }));
+    // Kept for manual recovery in case a browser autofilled the hidden field for a real visitor.
+    console.warn(`[consultation] ${requestId} honeypot hit (not sent to CRM): ${body.fullName} / ${body.mobileNumber} / ${body.city}`);
     return NextResponse.json({ ok: true }, { status: 200 });
   }
 
@@ -134,7 +137,7 @@ export async function POST(request: Request) {
         title: `[${score.grade} · ${score.label}] Consultation | ${channel} | ${body.fullName}`,
         name: body.fullName,
         phone: mobileNumber,
-        email: body.email,
+        email: body.email || undefined,
         comments,
         ...bitrixSourceFields(attribution),
       });
@@ -189,7 +192,7 @@ export async function POST(request: Request) {
   /* ── Recovery logging — no lead may ever silently disappear ───── */
   if (crmStatus !== 'created' || emailStatus !== 'sent') {
     console.warn(
-      `[consultation] ${requestId} incomplete delivery (crm=${crmStatus}, email=${emailStatus}) — full payload for manual recovery:\nName: ${body.fullName}\nPhone: ${mobileNumber}\nEmail: ${body.email}\n${comments}`,
+      `[consultation] ${requestId} incomplete delivery (crm=${crmStatus}, email=${emailStatus}) — full payload for manual recovery:\nName: ${body.fullName}\nPhone: ${mobileNumber}\nEmail: ${body.email || '-'}\n${comments}`,
     );
   }
 

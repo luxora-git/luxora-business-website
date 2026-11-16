@@ -6,6 +6,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import MetaPixel from '@/components/analytics/MetaPixel';
 import AttributionTracker from '@/components/analytics/AttributionTracker';
+import FloatingWhatsApp from '@/components/v4/common/FloatingWhatsApp';
 import { organizationSchema, websiteSchema } from '@/lib/seo/schema';
 import {
   SITE_ORIGIN,
@@ -73,6 +74,7 @@ export default function RootLayout({
             <main className="min-h-screen">
               {children}
             </main>
+            <FloatingWhatsApp />
           </LightboxProvider>
         </ConsultationModalProvider>
       </body>

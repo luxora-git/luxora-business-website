@@ -18,13 +18,13 @@ export const GA_MEASUREMENT_ID = 'G-7XMCC0HDJG';
  * Google Ads account tag, e.g. 'AW-123456789'.
  * From Google Ads → Goals → Conversions → (lead action) → Tag setup → "Use Google tag".
  */
-export const GOOGLE_ADS_ID = '';
+export const GOOGLE_ADS_ID = 'AW-11079408130';
 
 /**
  * Conversion label of the Google Ads "Website lead (qualified form)" action —
  * the part after the slash in send_to 'AW-123456789/AbCdEfGh'.
  */
-export const GOOGLE_ADS_LEAD_LABEL = '';
+export const GOOGLE_ADS_LEAD_LABEL = 's2D-CPeYlrgdEIK0iaMp';
 
 /**
  * Meta (Facebook/Instagram) Pixel / dataset ID for the Luxora Interiors

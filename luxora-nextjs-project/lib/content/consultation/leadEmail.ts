@@ -12,7 +12,7 @@ export interface ConsultationLeadEmailInput {
   lead: {
     fullName: string;
     mobileNumber: string;
-    email: string;
+    email?: string;
     city: string;
     propertyType: string;
     projectType: string;

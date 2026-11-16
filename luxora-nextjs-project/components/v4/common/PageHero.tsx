@@ -25,6 +25,8 @@ export interface PageHeroProps {
   secondaryCta?: ServiceCta;
   /** Extra content rendered between the description and the CTAs (e.g. the Gallery Home search box). */
   extraContent?: ReactNode;
+  /** Optional DOM id on the section (e.g. so StickyConsultationCTA can observe it). */
+  id?: string;
 }
 
 /**
@@ -48,9 +50,10 @@ export default function PageHero({
   primaryCta = PAGE_HERO_PRIMARY_CTA,
   secondaryCta = PAGE_HERO_SECONDARY_CTA,
   extraContent,
+  id,
 }: PageHeroProps) {
   return (
-    <section className="relative h-[680px] md:h-[780px] 3xl:h-[860px] 4xl:h-[920px] overflow-hidden">
+    <section id={id} className="relative h-[680px] md:h-[780px] 3xl:h-[860px] 4xl:h-[920px] overflow-hidden">
       {/* Internal-page LCP image — prioritized and served responsively via
           next/image. `fill` + object-cover preserves the exact crop. */}
       <Image
