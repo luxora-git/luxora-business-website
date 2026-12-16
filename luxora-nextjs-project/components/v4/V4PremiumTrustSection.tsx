@@ -1,5 +1,5 @@
-'use client';
-
+// Server component: static markup only (no hooks or handlers), so it ships
+// no client JS. The scroll reveal still finds its data-v4-reveal* nodes.
 import { luxoraStats } from '@/lib/content/global/stats';
 import { luxoraSpacing } from '@/lib/design/luxoraDesignTokens';
 import { PremiumHalo } from './background';
@@ -110,6 +110,8 @@ export default function V4PremiumTrustSection() {
           >
             <div style={{ aspectRatio: '16/10' }}>
               <img
+                loading="lazy"
+                decoding="async"
                 src="/img/PROJECT%20BASED/LIVING%20ROOM%20DESIGN/Krish%20ji%20S.F.%20A01_View140000.webp"
                 alt="Why Choose Luxora"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

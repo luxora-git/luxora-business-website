@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, type ComponentType } from 'react';
-import { motion } from 'framer-motion';
 import {
   EstimatorFlowProvider,
   useEstimatorFlow,
@@ -35,8 +34,11 @@ const SCREEN_COMPONENTS: Record<EstimatorScreen, ComponentType> = {
 };
 
 /**
- * Screen-to-screen transition — ENTER-ONLY by design. The keyed motion.div
- * remounts instantly on screen change and fades/rises in; there is
+ * Screen-to-screen transition — ENTER-ONLY by design. The keyed div
+ * remounts instantly on screen change and fades/rises in via the CSS
+ * `.v4-screen-in` keyframe (globals.css: opacity 0→1, y 18→0, .35s
+ * cubic-bezier(.16,1,.3,1), `backwards` fill — CSS, so it also runs before
+ * hydration); there is
  * deliberately no AnimatePresence exit animation. Exit-gated transitions
  * (mode="wait") depend on the exit animation actually completing, and
  * Chrome throttles requestAnimationFrame in background tabs — a visitor
@@ -56,14 +58,9 @@ function EstimatorFlowRouter() {
   }, [currentScreen]);
 
   return (
-    <motion.div
-      key={currentScreen}
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <div key={currentScreen} className="v4-screen-in">
       <Screen />
-    </motion.div>
+    </div>
   );
 }
 

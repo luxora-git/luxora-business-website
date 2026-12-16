@@ -6,10 +6,33 @@ import GalleryFilterBar from './GalleryFilterBar';
 import GalleryGrid from './GalleryGrid';
 import GalleryEmptyState from './GalleryEmptyState';
 import { buildFacets, EMPTY_FILTER_STATE, filterProjects } from '@/lib/content/gallery/facets';
-import type { GalleryFilterState, GalleryProject } from '@/lib/content/gallery/types';
+import type { GalleryFilterFacets, GalleryFilterState, GalleryProject } from '@/lib/content/gallery/types';
+
+/**
+ * The only project fields the browser reads: GalleryCard (via ./GalleryGrid)
+ * uses id, slug, title, category, description, coverImage and meta.style;
+ * buildFacets/filterProjects (lib/content/gallery/facets.ts) use category,
+ * title, description and meta. Pages pass this slim shape (see
+ * toGalleryBrowserProject in ./GalleryBrowserSection) so the heavy fields
+ * (images, story, seo, ...) are not serialized into the page.
+ */
+export type GalleryBrowserProject = Pick<
+  GalleryProject,
+  'id' | 'slug' | 'title' | 'category' | 'description' | 'coverImage' | 'meta'
+>;
+
+/**
+ * facets.ts and ./GalleryGrid are typed against the full GalleryProject but
+ * read only the GalleryBrowserProject fields listed above. This is the one
+ * place the slim shape is widened for them; if either starts reading another
+ * field, add it to GalleryBrowserProject (and the page mapping) first.
+ */
+function asGalleryProjects(projects: GalleryBrowserProject[]): GalleryProject[] {
+  return projects as GalleryProject[];
+}
 
 export interface GalleryBrowserProps {
-  projects: GalleryProject[];
+  projects: GalleryBrowserProject[];
   /** Fixed category for Category pages — hides the category pill row and locks the filter. */
   lockedCategory?: string;
   /** Show the first matching result as a large `featured` card (Home page only). */
@@ -73,8 +96,8 @@ export default function GalleryBrowser({ projects, lockedCategory, showFeatured 
     syncUrl(next);
   }, [lockedCategory, syncUrl]);
 
-  const facets = useMemo(() => buildFacets(projects), [projects]);
-  const results = useMemo(() => filterProjects(projects, filters), [projects, filters]);
+  const facets = useMemo(() => buildFacets(asGalleryProjects(projects)), [projects]);
+  const results = useMemo(() => filterProjects(asGalleryProjects(projects), filters), [projects, filters]);
 
   const hasActiveFilters = FILTER_KEYS.some((key) => (key === 'category' && lockedCategory ? false : Boolean(filters[key])));
 
@@ -93,6 +116,38 @@ export default function GalleryBrowser({ projects, lockedCategory, showFeatured 
       ) : (
         <GalleryGrid projects={results} featuredIndex={showFeatured ? 0 : null} />
       )}
+    </div>
+  );
+}
+
+const noop = () => {};
+
+export interface GalleryBrowserFallbackProps {
+  facets: GalleryFilterFacets;
+  lockedCategory?: string;
+  /** The server-rendered, unfiltered results grid (./GalleryGrid). */
+  children: React.ReactNode;
+}
+
+/**
+ * GalleryBrowserFallback — the browser's unfiltered first render, used as the
+ * Suspense fallback while GalleryBrowser (which reads useSearchParams) is
+ * client-rendered. Same wrapper and filter bar as GalleryBrowser with empty
+ * filters; the grid is passed in already rendered on the server. React
+ * replaces it with the real GalleryBrowser at hydration and never hydrates
+ * it, so the no-op handlers are never attached.
+ */
+export function GalleryBrowserFallback({ facets, lockedCategory, children }: GalleryBrowserFallbackProps) {
+  return (
+    <div>
+      <GalleryFilterBar
+        facets={facets}
+        filters={{ ...EMPTY_FILTER_STATE, category: lockedCategory ?? null }}
+        onChange={noop}
+        onClear={noop}
+        hideCategoryPills={Boolean(lockedCategory)}
+      />
+      {children}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
 import CatalogIndexPage from '@/components/v4/catalog/CatalogIndexPage';
 import { interiorElements } from '@/lib/content/catalog';
 

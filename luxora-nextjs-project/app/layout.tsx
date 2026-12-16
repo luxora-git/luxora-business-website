@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import './globals.css';
+import './v4-extracted.css';
 import { ConsultationModalProvider } from '@/components/v4/modal';
 import { LightboxProvider } from '@/components/v4/lightbox';
 import JsonLd from '@/components/seo/JsonLd';
@@ -7,6 +8,7 @@ import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import MetaPixel from '@/components/analytics/MetaPixel';
 import AttributionTracker from '@/components/analytics/AttributionTracker';
 import FloatingWhatsApp from '@/components/v4/common/FloatingWhatsApp';
+import HydrationMarker from '@/components/HydrationMarker';
 import { organizationSchema, websiteSchema } from '@/lib/seo/schema';
 import {
   SITE_ORIGIN,
@@ -68,6 +70,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <MetaPixel />
         <AttributionTracker />
+        <HydrationMarker />
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <ConsultationModalProvider>
           <LightboxProvider>

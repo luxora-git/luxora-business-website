@@ -46,7 +46,7 @@ export default function ServiceOverview({ data }: ServiceOverviewProps) {
           <div
             className="relative rounded-3xl overflow-hidden h-[360px] md:h-[460px] border border-[rgba(201,162,39,0.16)] shadow-[0_20px_60px_rgba(100,60,20,0.14)]"
           >
-            <img src={data.image} alt={data.imageAlt} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={data.image} alt={data.imageAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
           </div>
 
           <div>

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 import { LuxuryGrain } from '@/components/v4/background';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 
@@ -31,17 +30,23 @@ export default function EstimatorTimeEstimate({ label, value, privacyNote }: Est
     const section = sectionRef.current;
     if (!ring || !section) return;
 
-    if (prefersReduced) {
-      gsap.set(ring, { opacity: 1, scale: 1 });
-      return;
-    }
-
-    gsap.set(ring, { opacity: 0, scale: 0.9 });
-
     let cancelled = false;
     let trigger: { kill: () => void } | null = null;
 
+    // gsap is loaded on demand (with ScrollTrigger, which was already lazy)
+    // so it stays out of /estimate's first-load JS. This section sits below
+    // the hero, so the ring is hidden before it can scroll into view.
     async function init() {
+      const gsap = (await import('gsap')).default;
+      if (cancelled) return;
+
+      if (prefersReduced) {
+        gsap.set(ring, { opacity: 1, scale: 1 });
+        return;
+      }
+
+      gsap.set(ring, { opacity: 0, scale: 0.9 });
+
       const { ScrollTrigger } = await import('gsap/ScrollTrigger');
       gsap.registerPlugin(ScrollTrigger);
       if (cancelled) return;

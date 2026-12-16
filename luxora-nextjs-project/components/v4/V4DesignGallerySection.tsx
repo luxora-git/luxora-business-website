@@ -1,9 +1,11 @@
-'use client';
-
+// Server component: the cards and slide data are rendered on the server and
+// only the carousel (ShowcaseSlots -> Showcase) hydrates as a client island.
 import Link from 'next/link';
 import { luxoraColors, luxoraSpacing } from '@/lib/design/luxoraDesignTokens';
 import { SoftGeometry } from './background';
-import { Showcase, ShowcaseMosaicPage, SHOWCASE_CARD_BG, type ShowcaseMosaicItem } from './showcase';
+import ShowcaseSlots from './showcase/ShowcaseSlots';
+import ShowcaseMosaicPage, { type ShowcaseMosaicItem } from './showcase/ShowcaseMosaicPage';
+import { SHOWCASE_CARD_BG } from './showcase/ShowcaseOverlayCard';
 
 const CARD_FOOTER_BG = 'rgba(239,227,206,0.97)';
 
@@ -79,6 +81,7 @@ function DesktopGalleryCard({ title, image, category, className = '' }: GalleryI
       {/* Image — fills top portion */}
       <div className="relative overflow-hidden" style={{ flex: '1 1 0', minHeight: 0 }}>
         <img
+          fetchPriority="low"
           src={image}
           alt={title}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
@@ -121,20 +124,18 @@ export default function V4DesignGallerySection() {
       <SoftGeometry id="home-gallery" />
 
       <div className={`relative z-10 ${luxoraSpacing.container}`}>
-        <Showcase<GallerySlide>
+        <ShowcaseSlots
           header={{
             eyebrow: 'DESIGN GALLERY',
             title: 'Discover Inspiring Spaces',
             titleItalic: 'Crafted For Every Room',
             description: 'A curated collection of living rooms, bedrooms, kitchens, bathrooms, and beyond.',
           }}
-          desktopPages={slides.map((s) => [s])}
-          mobilePages={slides.map((s) => [s])}
           ariaLabel="Design gallery — swipe to browse"
-          renderDesktopPage={([slide]) => (
+          desktopSlots={slides.map((slide, i) => (
             /* Asymmetric editorial mosaic; height grows with the container's
                large-display tiers so the composition keeps its proportions. */
-            <div className="grid grid-cols-[1fr_1.5fr_1fr] gap-5 h-[540px] 3xl:h-[620px] 3xl:gap-6">
+            <div key={i} className="grid grid-cols-[1fr_1.5fr_1fr] gap-5 h-[540px] 3xl:h-[620px] 3xl:gap-6">
               <div className="flex flex-col gap-5 3xl:gap-6 h-full">
                 <DesktopGalleryCard {...slide.left[0]} className="flex-1" />
                 <DesktopGalleryCard {...slide.left[1]} className="flex-1" />
@@ -147,8 +148,8 @@ export default function V4DesignGallerySection() {
                 <DesktopGalleryCard {...slide.right[1]} className="flex-1" />
               </div>
             </div>
-          )}
-          renderMobilePage={([slide]) => <ShowcaseMosaicPage items={toMosaicItems(slide)} />}
+          ))}
+          mobileSlots={slides.map((slide, i) => <ShowcaseMosaicPage key={i} items={toMosaicItems(slide)} />)}
         />
       </div>
     </section>

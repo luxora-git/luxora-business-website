@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
-import { GalleryBreadcrumbJsonLd } from '@/components/v4/gallery';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import GalleryBreadcrumbJsonLd from '@/components/v4/gallery/GalleryBreadcrumbJsonLd';
 import PageHero from '@/components/v4/common/PageHero';
 import GlobalClosingCTA from '@/components/v4/common/GlobalClosingCTA';
 import GallerySection from '@/components/v4/gallery/layout/GallerySection';
 import GalleryGrid from '@/components/v4/gallery/grid/GalleryGrid';
 import GalleryStandardCard from '@/components/v4/gallery/cards/GalleryStandardCard';
-import { LuxuryGrain } from '@/components/v4/background';
+import LuxuryGrain from '@/components/v4/background/LuxuryGrain';
 import { galleryCollections, getGalleryCollection, getProjectsByCollection } from '@/lib/content/gallery/collections';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 

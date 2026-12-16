@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ServicePageShell, ServiceLitePage } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import ServiceLitePage from '@/components/v4/service/ServiceLitePage';
 import { officeService } from '@/lib/content/services/office';
 import { buildMetadata } from '@/lib/seo/metadata';
 import JsonLd from '@/components/seo/JsonLd';

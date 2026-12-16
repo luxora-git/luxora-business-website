@@ -172,7 +172,6 @@ export default function V4BeforeAfterSection() {
                 fill
                 className="object-cover pointer-events-none"
                 sizes="(max-width: 768px) 100vw, 1200px"
-                priority
                 quality={90}
                 draggable={false}
               />
@@ -191,7 +190,6 @@ export default function V4BeforeAfterSection() {
                 fill
                 className="object-cover pointer-events-none"
                 sizes="(max-width: 768px) 100vw, 1200px"
-                priority
                 quality={90}
                 draggable={false}
               />
@@ -211,7 +209,7 @@ export default function V4BeforeAfterSection() {
               }}
             >
               <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-14 h-14 sm:w-16 sm:h-16 bg-[#FDFAF6] rounded-full flex items-center justify-center v4-slider-handle-shimmer"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-14 h-14 sm:w-16 sm:h-16 bg-[#FDFAF6] rounded-full flex items-center justify-center v4x-slider-handle-shimmer"
                 style={{ boxShadow: '0 0 0 1px rgba(201,162,39,0.4), 0 0 22px rgba(201,162,39,0.35), 0 6px 28px rgba(100,60,20,0.18)' }}
               >
                 <div className="absolute inset-[3px] rounded-full border border-[#C9A227]/20" />
@@ -297,16 +295,6 @@ export default function V4BeforeAfterSection() {
           </Link>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes v4SliderShimmer {
-          0%, 100% { box-shadow: 0 0 0 1px rgba(201,162,39,0.4), 0 0 14px rgba(201,162,39,0.25), 0 6px 28px rgba(100,60,20,0.18); }
-          50% { box-shadow: 0 0 0 1px rgba(201,162,39,0.6), 0 0 26px rgba(201,162,39,0.5), 0 6px 28px rgba(100,60,20,0.18); }
-        }
-        .v4-slider-handle-shimmer {
-          animation: v4SliderShimmer 2.4s ease-in-out infinite;
-        }
-      `}</style>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { luxoraStats } from '@/lib/content/global/stats';
 import { formatEstimateINR, ESTIMATE_BREAKDOWN, type EstimateRange } from '@/lib/content/estimator/pricing';
@@ -47,20 +46,28 @@ export default function EstimatorBudgetCard({ range, qualifier }: EstimatorBudge
       return;
     }
 
-    const counter = { min: 0, max: 0 };
-    const tween = gsap.to(counter, {
-      min: range.min,
-      max: range.max,
-      duration: 0.9,
-      ease: 'power2.out',
-      onUpdate: () => {
-        minEl.textContent = formatEstimateINR(counter.min);
-        maxEl.textContent = formatEstimateINR(counter.max);
-      },
+    // gsap is loaded on demand so it stays out of /estimate's first-load JS
+    // (the landing screen's scroll reveals have usually loaded it already).
+    let cancelled = false;
+    let tween: gsap.core.Tween | undefined;
+    import('gsap').then(({ default: gsap }) => {
+      if (cancelled) return;
+      const counter = { min: 0, max: 0 };
+      tween = gsap.to(counter, {
+        min: range.min,
+        max: range.max,
+        duration: 0.9,
+        ease: 'power2.out',
+        onUpdate: () => {
+          minEl.textContent = formatEstimateINR(counter.min);
+          maxEl.textContent = formatEstimateINR(counter.max);
+        },
+      });
     });
 
     return () => {
-      tween.kill();
+      cancelled = true;
+      tween?.kill();
     };
   }, [range.min, range.max]);
 

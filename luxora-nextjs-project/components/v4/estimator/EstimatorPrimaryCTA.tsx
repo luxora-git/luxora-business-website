@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, type ReactNode, type MouseEvent } from 'react';
-import gsap from 'gsap';
 import GalleryButton from '@/components/v4/gallery/common/GalleryButton';
 
 export interface EstimatorPrimaryCTAProps {
@@ -46,24 +45,33 @@ function ArrowIcon() {
 export default function EstimatorPrimaryCTA({ children, onClick, href, className = '' }: EstimatorPrimaryCTAProps) {
   const reducedMotionRef = useRef(false);
 
+  // gsap is loaded on demand (first hover) so it stays out of /estimate's
+  // first-load JS. `currentTarget` is read before the await: React clears it
+  // once the handler returns. Enter/leave resolve in call order.
   const handleMouseEnter = (e: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
     reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotionRef.current) return;
-    gsap.to(e.currentTarget, {
-      scale: 1.03,
-      boxShadow: '0 14px 40px rgba(201,162,39,0.44)',
-      duration: 0.35,
-      ease: 'power2.out',
+    const el = e.currentTarget;
+    import('gsap').then(({ default: gsap }) => {
+      gsap.to(el, {
+        scale: 1.03,
+        boxShadow: '0 14px 40px rgba(201,162,39,0.44)',
+        duration: 0.35,
+        ease: 'power2.out',
+      });
     });
   };
 
   const handleMouseLeave = (e: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
     if (reducedMotionRef.current) return;
-    gsap.to(e.currentTarget, {
-      scale: 1,
-      boxShadow: '0 8px 28px rgba(201,162,39,0.28)',
-      duration: 0.35,
-      ease: 'power2.out',
+    const el = e.currentTarget;
+    import('gsap').then(({ default: gsap }) => {
+      gsap.to(el, {
+        scale: 1,
+        boxShadow: '0 8px 28px rgba(201,162,39,0.28)',
+        duration: 0.35,
+        ease: 'power2.out',
+      });
     });
   };
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
 import { getPortfolioProject, getRelatedPortfolioProjects, portfolioProjects } from '@/lib/content/portfolio/projects';
 import PortfolioCaseStudy from './PortfolioCaseStudy';
 

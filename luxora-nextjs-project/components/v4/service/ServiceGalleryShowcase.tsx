@@ -64,6 +64,7 @@ function SideProjectCard({ project, height, onOpen }: { project: ServiceGalleryP
       style={{ height, borderColor: 'rgba(160,120,80,0.16)' }}
     >
       <img
+        fetchPriority="low"
         src={project.image}
         alt={project.imageAlt}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
@@ -99,6 +100,7 @@ function StripProjectCard({ project, onOpen }: { project: ServiceGalleryProject;
       style={{ borderColor: 'rgba(160,120,80,0.16)' }}
     >
       <img
+        fetchPriority="low"
         src={project.image}
         alt={project.imageAlt}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
@@ -189,6 +191,7 @@ function CollectionSlide({ collection }: { collection: ServiceGalleryCollection 
           style={{ borderColor: 'rgba(201,162,39,0.18)' }}
         >
           <img
+            fetchPriority="low"
             src={collection.featured.image}
             alt={collection.featured.imageAlt}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.03]"

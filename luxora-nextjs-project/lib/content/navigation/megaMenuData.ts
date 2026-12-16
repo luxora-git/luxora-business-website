@@ -2,13 +2,20 @@
  * Content for every desktop mega menu on the global navbar. Every href here
  * must resolve to a real, already-built route — this file is the single
  * source of truth the navigation audit checks against.
+ *
+ * Gallery and catalog links come from the slim indexes in `./menuIndex`
+ * (slug + name only) rather than the full content modules, because this
+ * file ships in the navbar on every page. `scripts/check-menu-index.js`
+ * verifies those indexes against the full data.
  */
-import { galleryCategories } from '../gallery/categories';
-import { galleryStyles } from '../gallery/styles';
-import { galleryCollections } from '../gallery/collections';
+import {
+  galleryCategoryNav,
+  galleryStyleNav,
+  galleryCollectionNav,
+  interiorElementNav,
+  productNav,
+} from './menuIndex';
 import { allServices } from '../services/serviceIndex';
-import { interiorElements } from '../catalog/elements';
-import { products } from '../catalog/products';
 import { luxoraPriceCalculatorUrl } from '../global/contact';
 
 export interface MegaMenuLink {
@@ -42,7 +49,7 @@ export const galleryMenu: MegaMenuData = {
     {
       heading: 'Browse by Room',
       links: [
-        ...galleryCategories.map((c) => ({ label: c.label, href: `/gallery/${c.slug}` })),
+        ...galleryCategoryNav.map((c) => ({ label: c.name, href: `/gallery/${c.slug}` })),
         { label: 'Dining', href: '/elements/dining' },
         { label: "Kids' Room", href: '/elements/kids-room' },
         { label: 'Balcony', href: '/elements/balcony' },
@@ -50,12 +57,12 @@ export const galleryMenu: MegaMenuData = {
     },
     {
       heading: 'Browse by Style',
-      links: galleryStyles.map((s) => ({ label: s.label, href: `/gallery/style/${s.slug}` })),
+      links: galleryStyleNav.map((s) => ({ label: s.name, href: `/gallery/style/${s.slug}` })),
     },
     {
       heading: 'Collections',
       links: [
-        ...galleryCollections.map((c) => ({ label: c.label, href: `/gallery/collections/${c.slug}` })),
+        ...galleryCollectionNav.map((c) => ({ label: c.name, href: `/gallery/collections/${c.slug}` })),
         { label: 'Browse by Budget', href: '/gallery' },
         { label: 'Browse by Property Type', href: '/gallery' },
       ],
@@ -123,19 +130,19 @@ export const portfolioMenu: MegaMenuData = {
 /* ── Products ─────────────────────────────────────────────────────── */
 export const productsMenu: MegaMenuData = {
   columns: [
-    { heading: 'Products', links: products.map((p) => ({ label: p.title, href: `/products/${p.slug}` })) },
+    { heading: 'Products', links: productNav.map((p) => ({ label: p.name, href: `/products/${p.slug}` })) },
   ],
   viewAllHref: '/products',
   viewAllLabel: 'View All Products',
 };
 
 /* ── Interior Elements ────────────────────────────────────────────── */
-const elemThird = Math.ceil(interiorElements.length / 3);
+const elemThird = Math.ceil(interiorElementNav.length / 3);
 export const elementsMenu: MegaMenuData = {
   columns: [
-    { heading: 'Spaces', links: interiorElements.slice(0, elemThird).map((e) => ({ label: e.title, href: `/elements/${e.slug}` })) },
-    { heading: 'Surfaces & Systems', links: interiorElements.slice(elemThird, elemThird * 2).map((e) => ({ label: e.title, href: `/elements/${e.slug}` })) },
-    { heading: 'Fittings & Finishes', links: interiorElements.slice(elemThird * 2).map((e) => ({ label: e.title, href: `/elements/${e.slug}` })) },
+    { heading: 'Spaces', links: interiorElementNav.slice(0, elemThird).map((e) => ({ label: e.name, href: `/elements/${e.slug}` })) },
+    { heading: 'Surfaces & Systems', links: interiorElementNav.slice(elemThird, elemThird * 2).map((e) => ({ label: e.name, href: `/elements/${e.slug}` })) },
+    { heading: 'Fittings & Finishes', links: interiorElementNav.slice(elemThird * 2).map((e) => ({ label: e.name, href: `/elements/${e.slug}` })) },
   ],
   viewAllHref: '/elements',
   viewAllLabel: 'View All Interior Elements',

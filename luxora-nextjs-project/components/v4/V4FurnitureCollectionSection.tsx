@@ -217,6 +217,8 @@ export default function V4FurnitureCollectionSection() {
                       style={{ width: '76px', height: '76px' }}
                     >
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={cat.image}
                         alt={cat.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -285,6 +287,8 @@ export default function V4FurnitureCollectionSection() {
               }}
             >
               <img
+                loading="lazy"
+                decoding="async"
                 key={mainImage}
                 src={mainImage}
                 alt="Luxury furniture room"

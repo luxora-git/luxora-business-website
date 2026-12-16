@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ServicePageShell } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
 import PageHero from '@/components/v4/common/PageHero';
 import GlobalClosingCTA from '@/components/v4/common/GlobalClosingCTA';
 import GallerySection from '@/components/v4/gallery/layout/GallerySection';
 import GallerySectionHeader from '@/components/v4/gallery/layout/GallerySectionHeader';
-import { LuxuryHalo, LuxuryGrain } from '@/components/v4/background';
+import LuxuryHalo from '@/components/v4/background/LuxuryHalo';
+import LuxuryGrain from '@/components/v4/background/LuxuryGrain';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { portfolioProjects } from '@/lib/content/portfolio/projects';
 

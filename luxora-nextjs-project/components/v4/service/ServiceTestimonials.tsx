@@ -50,6 +50,8 @@ export default function ServiceTestimonials({ data }: ServiceTestimonialsProps) 
                 onClick={() => t.videoId && setOpenVideoId(t.videoId)}
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={t.image}
                   alt={t.imageAlt}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"

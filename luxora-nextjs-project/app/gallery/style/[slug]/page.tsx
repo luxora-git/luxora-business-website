@@ -1,11 +1,11 @@
-import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
-import { GalleryBrowser, GalleryBreadcrumbJsonLd } from '@/components/v4/gallery';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import GalleryBrowserSection from '@/components/v4/gallery/GalleryBrowserSection';
+import GalleryBreadcrumbJsonLd from '@/components/v4/gallery/GalleryBreadcrumbJsonLd';
 import PageHero from '@/components/v4/common/PageHero';
 import GlobalClosingCTA from '@/components/v4/common/GlobalClosingCTA';
-import { SoftGeometry } from '@/components/v4/background';
+import SoftGeometry from '@/components/v4/background/scenes/SoftGeometry';
 import { luxoraSpacing } from '@/lib/design/luxoraDesignTokens';
 import { galleryStyles, getGalleryStyle } from '@/lib/content/gallery/styles';
 import { getProjectsByStyle } from '@/lib/content/gallery/projects';
@@ -62,9 +62,7 @@ export default function GalleryStylePage({ params }: StylePageProps) {
         <SoftGeometry id={`gallery-style-${style.slug}`} />
 
         <div className={`relative z-10 ${luxoraSpacing.container}`}>
-          <Suspense fallback={null}>
-            <GalleryBrowser projects={projects} />
-          </Suspense>
+          <GalleryBrowserSection projects={projects} />
         </div>
       </section>
 

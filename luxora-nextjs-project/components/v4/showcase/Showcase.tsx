@@ -152,7 +152,7 @@ export default function Showcase<T>({
           onScroll={handleRailScroll}
           role="region"
           aria-label={ariaLabel}
-          className="showcase-rail flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 -mx-6 px-6 sm:-mx-12 sm:px-12"
+          className="v4x-showcase-rail flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 -mx-6 px-6 sm:-mx-12 sm:px-12"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {mobilePages.map((page, i) => (
@@ -205,15 +205,6 @@ export default function Showcase<T>({
         </div>
       </div>
 
-      <style jsx>{`
-        .showcase-rail {
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-        }
-        .showcase-rail::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
     </>
   );
 }

@@ -120,6 +120,8 @@ export default function V4TestimonialsSection() {
                 aria-label={`Play ${active.title}`}
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={active.thumbnail}
                   alt={active.title}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -183,6 +185,7 @@ export default function V4TestimonialsSection() {
                 >
                   <div className="relative flex-shrink-0 rounded-xl overflow-hidden" style={{ width: '104px', aspectRatio: '16/9' }}>
                     <img
+                      fetchPriority="low"
                       src={video.thumbnail}
                       alt={video.title}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"

@@ -1,10 +1,11 @@
-'use client';
-
+// Server component: the project data and cards are rendered on the server,
+// so lib/content/portfolio stays out of the client bundle. Only the carousel
+// (ShowcaseSlots -> Showcase) hydrates as a client island.
 import Link from 'next/link';
 import { luxoraSpacing } from '@/lib/design/luxoraDesignTokens';
 import { portfolioProjects } from '@/lib/content/portfolio/projects';
 import { GoldenComposition } from './background';
-import { Showcase } from './showcase';
+import ShowcaseSlots from './showcase/ShowcaseSlots';
 
 const FEATURED_SLUGS = [
   'krish-ji-residence',
@@ -42,6 +43,7 @@ function PortfolioCard({ project }: { project: (typeof featured)[number] }) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          fetchPriority="low"
           src={project.heroImage.url}
           alt={project.heroImage.alt}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
@@ -111,7 +113,7 @@ export default function V4PortfolioShowcaseSection() {
       <GoldenComposition id="home-portfolio" />
 
       <div className={`relative z-10 ${luxoraSpacing.container}`}>
-        <Showcase<(typeof featured)[number]>
+        <ShowcaseSlots
           header={{
             eyebrow: 'COMPLETED PROJECTS',
             title: 'Real Homes,',
@@ -119,17 +121,15 @@ export default function V4PortfolioShowcaseSection() {
             description:
               'Not concepts, not renders for inspiration — these are Luxora projects that were designed, built and handed over, each with a full case study behind it.',
           }}
-          desktopPages={desktopPages}
-          mobilePages={mobilePages}
           ariaLabel="Completed projects — swipe to browse"
-          renderDesktopPage={(page) => (
-            <div className="grid grid-cols-3 gap-8 xl:gap-10">
+          desktopSlots={desktopPages.map((page, i) => (
+            <div key={i} className="grid grid-cols-3 gap-8 xl:gap-10">
               {page.map((project) => (
                 <PortfolioCard key={project.slug} project={project} />
               ))}
             </div>
-          )}
-          renderMobilePage={([project]) => <PortfolioCard project={project} />}
+          ))}
+          mobileSlots={mobilePages.map(([project]) => <PortfolioCard key={project.slug} project={project} />)}
         />
 
         {/* Bottom CTA */}

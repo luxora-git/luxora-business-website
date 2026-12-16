@@ -55,7 +55,9 @@ function LpHeader() {
       <div className="lp-wrap lp-header__row">
         <div className="lp-header__brand">
           {/* Not a link: the landing page has no way out except the conversion paths. */}
-          <Image src="/logo.png" alt="Luxora" width={500} height={203} loading="eager" className="lp-header__logo" />
+          {/* Shown at most 40px tall (~99px wide). `sizes` makes the srcset fetch a ~256px file instead of 640/1080,
+              and low priority keeps it from competing with the hero image. */}
+          <Image src="/logo.png" alt="Luxora" width={500} height={203} sizes="100px" loading="eager" fetchPriority="low" className="lp-header__logo" />
           <span className="lp-header__rating">
             <LpStars />
             <strong>{luxoraStats.clientRating}</strong> Google, {luxoraStats.googleReviewCount} reviews

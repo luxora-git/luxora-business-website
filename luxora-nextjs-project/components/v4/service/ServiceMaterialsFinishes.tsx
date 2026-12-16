@@ -85,6 +85,8 @@ export default function ServiceMaterialsFinishes({ data }: ServiceMaterialsFinis
               style={{ borderColor: 'rgba(160,120,80,0.16)' }}
             >
               <img
+                loading="lazy"
+                decoding="async"
                 src={item.image}
                 alt={item.imageAlt}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"

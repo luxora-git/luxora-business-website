@@ -7,15 +7,16 @@
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
 
+/* Only the weights something actually renders. Playfair: font-normal,
+   font-semibold, font-bold (and the LP's 600/700); nothing renders it at 500.
+   Cormorant: only the two card titles (font-normal). Add the import back if
+   a new element needs another weight, or the browser will fall back to the
+   nearest loaded one. */
 @import '@fontsource/playfair-display/400.css';
-@import '@fontsource/playfair-display/500.css';
 @import '@fontsource/playfair-display/600.css';
 @import '@fontsource/playfair-display/700.css';
 
 @import '@fontsource/cormorant-garamond/400.css';
-@import '@fontsource/cormorant-garamond/500.css';
-@import '@fontsource/cormorant-garamond/600.css';
-@import '@fontsource/cormorant-garamond/700.css';
 
 :root {
   --luxora-navy: #0A1F44;
@@ -970,4 +971,159 @@ body {
   .dock-status-row {
     border-top: 1px solid rgba(255, 255, 255, 0.05);
   }
+}
+
+/* ── V4 CSS-driven entrance animations (perf) ───────────────────────
+   These replace JS-driven (framer-motion / gsap) first-paint fades so the
+   server-rendered HTML can paint before hydration. Timings/easings are
+   identical to the JS versions they replace.
+   IMPORTANT: fill-mode is `backwards`, never `both`/`forwards` — a filled
+   opacity animation keeps a stacking context on the wrapper forever, which
+   would flatten the navbar (z-65) / drawer (z-60) under FloatingWhatsApp
+   (z-95) and the consultation modal. */
+
+/* Page-mount fade — was <motion.div initial={{opacity:0}} transition={{duration:.4, ease:'easeOut'}}>
+   in HomeClient, ServicePageShell and EstimatorPageShell. */
+@keyframes v4PageFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.v4-page-fade {
+  animation: v4PageFade 0.4s cubic-bezier(0, 0, 0.58, 1) backwards;
+}
+
+/* Estimator screen enter (EstimateClient) — was motion.div
+   initial={{opacity:0,y:18}} duration .35 ease [0.16,1,0.3,1]. */
+@keyframes v4ScreenIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.v4-screen-in {
+  animation: v4ScreenIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Estimator sub-question enter (QuestionsScreen) — was motion.div
+   initial={{opacity:0,y:14}} duration .3 ease [0.16,1,0.3,1]. */
+@keyframes v4SubQuestionIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.v4-subquestion-in {
+  animation: v4SubQuestionIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Homepage hero FIRST-load text entrance (V4HeroSection, video slide only).
+   Was a gsap timeline with defaults { ease: 'power3.out' }:
+     eyebrow  y32  .9s  @0
+     heading  y36 1.1s  '-=0.5'  stagger .08  -> @.40 / @.48 (ends 1.58)
+     desc     y24 .85s  '-=0.3'              -> @1.28        (ends 2.13)
+     cta      y24  .8s  '-=0.4'              -> @1.73        (ends 2.53)
+     trust    fade .7s  '-=0.3'              -> @2.23
+   gsap power3.out is easeOutQuart (1-(1-t)^4) ~= cubic-bezier(.25,1,.5,1)
+   (same curve as the estimator hero in v4-extracted.css).
+   Slide-change animations stay in gsap; `.v4-hero-intro` is only present on
+   the very first render of the video slide. */
+@keyframes v4HeroIn32 {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes v4HeroIn36 {
+  from { opacity: 0; transform: translateY(36px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes v4HeroIn24 {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes v4HeroFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.v4-hero-intro [data-h-eyebrow] {
+  animation: v4HeroIn32 0.9s cubic-bezier(0.25, 1, 0.5, 1) 0s backwards;
+}
+.v4-hero-intro [data-h-heading] {
+  animation: v4HeroIn36 1.1s cubic-bezier(0.25, 1, 0.5, 1) 0.4s backwards;
+}
+.v4-hero-intro [data-h-heading] + [data-h-heading] {
+  animation-delay: 0.48s;
+}
+.v4-hero-intro [data-h-desc] {
+  animation: v4HeroIn24 0.85s cubic-bezier(0.25, 1, 0.5, 1) 1.28s backwards;
+}
+.v4-hero-intro [data-h-cta] {
+  animation: v4HeroIn24 0.8s cubic-bezier(0.25, 1, 0.5, 1) 1.73s backwards;
+}
+.v4-hero-intro [data-h-trust] {
+  animation: v4HeroFadeIn 0.7s cubic-bezier(0.25, 1, 0.5, 1) 2.23s backwards;
+}
+
+/* Hero Ken Burns on image slides — moved verbatim from V4HeroSection's
+   styled-jsx `.kb` (renamed to avoid a global class collision). */
+.v4-hero-kb { animation: v4HeroKb 9s ease-in-out forwards; }
+@keyframes v4HeroKb { from { transform: scale(1.05); } to { transform: scale(1.0); } }
+
+/* Hero scroll indicator pulse — moved verbatim from V4HeroSection's
+   <style jsx global>; referenced by name from an inline style. */
+@keyframes scrollPulse {
+  0%,100% { opacity: 0.4; transform: scaleY(0.8); }
+  50%      { opacity: 1;   transform: scaleY(1);   }
+}
+
+/* Reduced motion: no entrance animation at all (the global block above only
+   shortens durations, which would still leave delayed hero text hidden for
+   its animation-delay). Matches the old JS, which skipped the gsap reveal. */
+@media (prefers-reduced-motion: reduce) {
+  .v4-page-fade,
+  .v4-screen-in,
+  .v4-subquestion-in,
+  .v4-hero-intro [data-h-eyebrow],
+  .v4-hero-intro [data-h-heading],
+  .v4-hero-intro [data-h-desc],
+  .v4-hero-intro [data-h-cta],
+  .v4-hero-intro [data-h-trust] {
+    animation: none;
+  }
+}
+
+/* ₹-only Inter faces. The ₹ (U+20B9) lives only in Inter's latin-ext file
+   (~35 KB per weight), so a single ₹ on a page (prices, budget chips, the LP
+   form) used to download that whole file. These ~0.8 KB files hold just the
+   ₹ glyph, cut from the same @fontsource latin-ext files with
+   `pyftsubset <file> --unicodes=U+20B9 --flavor=woff2` (identical outline,
+   advance and vertical metrics). Their unicode-range overlaps latin-ext's,
+   and for overlapping ranges the face defined LAST wins, so these must stay
+   after the @fontsource imports at the top of this file. A face is only
+   fetched when a ₹ is actually rendered at that weight. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/inter-400-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/inter-500-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/inter-600-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/inter-700-rupee.woff2) format('woff2');
+  unicode-range: U+20B9;
 }

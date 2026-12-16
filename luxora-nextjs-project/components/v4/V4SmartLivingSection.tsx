@@ -103,7 +103,7 @@ export default function V4SmartLivingSection() {
 
         {/* Main card */}
         <div
-          className="v4-showcase-card rounded-3xl overflow-hidden"
+          className="v4x-smart-card rounded-3xl overflow-hidden"
           style={{
             border: '1px solid rgba(201,162,39,0.22)',
             boxShadow: '0 32px 100px rgba(60,38,10,0.22), 0 2px 0 rgba(255,255,255,0.4) inset',
@@ -216,19 +216,6 @@ export default function V4SmartLivingSection() {
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        .v4-showcase-card {
-          transition: box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .v4-showcase-card:hover {
-          box-shadow: 0 40px 120px rgba(60,38,10,0.28), 0 2px 0 rgba(255,255,255,0.4) inset;
-          transform: translateY(-3px);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .v4-showcase-card { transition: none; }
-        }
-      `}</style>
 
       {/* Toast notification */}
       <div

@@ -35,7 +35,7 @@ export default function GlobalClosingCTA({
   return (
     <section id={id} className="relative overflow-hidden">
       <div className="relative h-[560px] md:h-[640px] 3xl:h-[720px] 4xl:h-[780px]">
-        <img src={image} alt={imageAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <img src={image} alt={imageAlt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
         <div
           className="absolute inset-0"
           style={{ background: 'linear-gradient(180deg, rgba(20,14,6,0.55) 0%, rgba(20,14,6,0.78) 60%, rgba(20,14,6,0.92) 100%)' }}

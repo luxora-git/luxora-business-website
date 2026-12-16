@@ -1,0 +1,204 @@
+/*
+ * Static CSS moved out of styled-jsx (<style jsx>) blocks.
+ *
+ * styled-jsx is not server-rendered in this App Router setup, so those rules
+ * only applied after hydration and cost a separate client chunk. The rules
+ * below are the same declarations, values unchanged. Every class and keyframe
+ * name carries the `v4x-` / `v4x` prefix so the old component scoping is kept
+ * without any risk of colliding with globals.css, Tailwind or lp.css.
+ *
+ * Imported once from app/layout.tsx, right after globals.css.
+ */
+
+/* ── components/v4/showcase/Showcase.tsx — mobile rail, no scrollbar ── */
+.v4x-showcase-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.v4x-showcase-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── components/v4/V4BeforeAfterSection.tsx — slider handle shimmer ── */
+@keyframes v4xSliderShimmer {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(201,162,39,0.4), 0 0 14px rgba(201,162,39,0.25), 0 6px 28px rgba(100,60,20,0.18); }
+  50% { box-shadow: 0 0 0 1px rgba(201,162,39,0.6), 0 0 26px rgba(201,162,39,0.5), 0 6px 28px rgba(100,60,20,0.18); }
+}
+.v4x-slider-handle-shimmer {
+  animation: v4xSliderShimmer 2.4s ease-in-out infinite;
+}
+
+/* ── components/v4/V4SmartLivingSection.tsx — main card hover ── */
+.v4x-smart-card {
+  transition: box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v4x-smart-card:hover {
+  box-shadow: 0 40px 120px rgba(60,38,10,0.28), 0 2px 0 rgba(255,255,255,0.4) inset;
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4x-smart-card { transition: none; }
+}
+
+/* ── components/v4/smart-living/Toggle.tsx ── */
+.v4x-toggle-track:active {
+  filter: brightness(0.96);
+}
+
+/* ── components/v4/smart-living/DeviceToggleRow.tsx ── */
+.v4x-device-row {
+  transition: background 0.3s ease, transform 0.25s ease;
+}
+.v4x-device-row:hover {
+  background: rgba(201, 162, 39, 0.05);
+  transform: translateX(2px);
+}
+.v4x-device-row:active .v4x-device-icon {
+  transform: scale(0.92);
+}
+
+/* ── components/v4/smart-living/ScenePresetButton.tsx ── */
+.v4x-scene-btn {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background 0.3s ease;
+}
+.v4x-scene-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+.v4x-scene-btn:active {
+  transform: scale(0.97);
+}
+.v4x-scene-dot {
+  animation: v4xSceneDotPulse 1.8s ease-in-out infinite;
+}
+@keyframes v4xSceneDotPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(201,162,39,0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(201,162,39,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4x-scene-btn { transition: none; }
+  .v4x-scene-dot { animation: none; }
+}
+
+/* ── components/v4/smart-living/RoomStage.tsx ── */
+.v4x-room-layer {
+  opacity: 0;
+  z-index: 1;
+}
+.v4x-room-layer[data-active='true'] {
+  opacity: 1;
+  z-index: 2;
+}
+.v4x-ac-particle {
+  animation: v4xAcDrift 4.5s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes v4xAcDrift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.85; }
+  80% { opacity: 0.15; }
+  100% { transform: translate(6px, 220%); opacity: 0; }
+}
+.v4x-ac-stream {
+  stroke-dasharray: 10 14;
+  animation: v4xAcStream 2.6s linear infinite;
+}
+@keyframes v4xAcStream {
+  to { stroke-dashoffset: -48; }
+}
+.v4x-security-scan {
+  background: linear-gradient(180deg, rgba(255,60,50,0.14) 0%, transparent 12%);
+  transform: translateY(-100%);
+  animation: v4xSecurityScan 4.4s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes v4xSecurityScan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  8% { opacity: 0.85; }
+  50% { transform: translateY(20%); opacity: 0.45; }
+  92% { opacity: 0.85; }
+  100% { transform: translateY(140%); opacity: 0; }
+}
+.v4x-camera-blink {
+  animation: v4xCameraBlink 1.8s ease-in-out infinite;
+}
+@keyframes v4xCameraBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4x-ac-particle, .v4x-ac-stream, .v4x-security-scan, .v4x-camera-blink {
+    animation: none;
+  }
+}
+
+/* ── components/v4/estimator/landing/EstimatorHero.tsx — Ken Burns ── */
+.v4x-estimator-hero-kb {
+  animation: v4xEstimatorHeroKb 30s ease-out forwards;
+}
+@keyframes v4xEstimatorHeroKb {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4x-estimator-hero-kb {
+    animation: none;
+  }
+}
+
+/*
+ * EstimatorHero text entrance — was a GSAP timeline run at hydration:
+ *   defaults { ease: 'power3.out' }
+ *   eyebrow     fromTo y 28 → 0, 0.8s            at 0
+ *   heading ×2  fromTo y 32 → 0, 1s, stagger .08  '-=0.45' → 0.35s, 0.43s
+ *   subhead ×2  fromTo y 22 → 0, 0.8s, stagger .1 '-=0.35' → 1.08s, 1.18s
+ *   cta         fromTo y 22 → 0, 0.75s           '-=0.4'  → 1.58s
+ * Same durations, offsets and distances, now run from first paint so the
+ * server-rendered text never shows, blinks out and re-enters at hydration.
+ * power3.out (= easeOutQuart) ≈ cubic-bezier(0.25, 1, 0.5, 1), max deviation
+ * < 0.6%. Fill is `backwards` only (hidden during the delay, no lingering
+ * transform or stacking context afterwards). GSAP skipped the entrance under
+ * reduced motion, so it is switched off there too.
+ */
+@keyframes v4xEstHeroRise28 {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes v4xEstHeroRise32 {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes v4xEstHeroRise22 {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v4x-est-hero-eyebrow {
+  animation: v4xEstHeroRise28 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0s backwards;
+}
+.v4x-est-hero-heading-1 {
+  animation: v4xEstHeroRise32 1s cubic-bezier(0.25, 1, 0.5, 1) 0.35s backwards;
+}
+.v4x-est-hero-heading-2 {
+  animation: v4xEstHeroRise32 1s cubic-bezier(0.25, 1, 0.5, 1) 0.43s backwards;
+}
+.v4x-est-hero-sub-1 {
+  animation: v4xEstHeroRise22 0.8s cubic-bezier(0.25, 1, 0.5, 1) 1.08s backwards;
+}
+.v4x-est-hero-sub-2 {
+  animation: v4xEstHeroRise22 0.8s cubic-bezier(0.25, 1, 0.5, 1) 1.18s backwards;
+}
+.v4x-est-hero-cta {
+  animation: v4xEstHeroRise22 0.75s cubic-bezier(0.25, 1, 0.5, 1) 1.58s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4x-est-hero-eyebrow,
+  .v4x-est-hero-heading-1,
+  .v4x-est-hero-heading-2,
+  .v4x-est-hero-sub-1,
+  .v4x-est-hero-sub-2,
+  .v4x-est-hero-cta {
+    animation: none;
+  }
+}

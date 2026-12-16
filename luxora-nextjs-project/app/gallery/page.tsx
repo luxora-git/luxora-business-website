@@ -1,12 +1,14 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
 // Shell, structured data & shared V4 primitives
-import { ServicePageShell, ServiceFAQ } from '@/components/v4/service';
-import { GalleryBreadcrumbJsonLd } from '@/components/v4/gallery';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import ServiceFAQ from '@/components/v4/service/ServiceFAQ';
+import GalleryBreadcrumbJsonLd from '@/components/v4/gallery/GalleryBreadcrumbJsonLd';
 
 // Background patterns
-import { SoftGeometry, EditorialLight, PremiumHalo } from '@/components/v4/background';
+import SoftGeometry from '@/components/v4/background/scenes/SoftGeometry';
+import EditorialLight from '@/components/v4/background/scenes/EditorialLight';
+import PremiumHalo from '@/components/v4/background/scenes/PremiumHalo';
 
 // Gallery Component Library — layout
 import PageHero from '@/components/v4/common/PageHero';
@@ -21,11 +23,11 @@ import GalleryStyleMosaic from '@/components/v4/gallery/cards/GalleryStyleMosaic
 import type { GalleryStyleMosaicItem } from '@/components/v4/gallery/cards/GalleryStyleMosaic';
 
 // Gallery Component Library — common
-import GalleryLoadingState from '@/components/v4/gallery/common/GalleryLoadingState';
 import GlobalClosingCTA from '@/components/v4/common/GlobalClosingCTA';
 
-// Legacy GalleryBrowser — the one exhaustive, filterable listing of every project (client component, URL-synced)
-import { GalleryBrowser } from '@/components/v4/gallery';
+// Legacy GalleryBrowser — the one exhaustive, filterable listing of every project (client component, URL-synced).
+// GalleryBrowserSection wraps it in its Suspense boundary with slim props and a server-rendered unfiltered grid as the fallback.
+import GalleryBrowserSection from '@/components/v4/gallery/GalleryBrowserSection';
 
 // Content
 import { galleryProjects } from '@/lib/content/gallery/projects';
@@ -271,9 +273,7 @@ export default function GalleryHomePage() {
           description="Every design, filterable by style, budget, city or area — for when you'd rather search than browse."
           className="mb-12"
         />
-        <Suspense fallback={<GalleryLoadingState count={6} />}>
-          <GalleryBrowser projects={galleryProjects} showFeatured />
-        </Suspense>
+        <GalleryBrowserSection projects={galleryProjects} showFeatured />
       </GallerySection>
 
       {/* ── FAQ — the objection-handling section a small, real portfolio needs in place of "more grids": addresses scope, customisation, budget and timeline before the visitor reaches out. ── */}

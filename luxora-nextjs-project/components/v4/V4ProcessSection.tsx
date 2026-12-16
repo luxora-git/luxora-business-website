@@ -289,6 +289,8 @@ export default function V4ProcessSection() {
             {/* ── RIGHT: Image */}
             <div className="relative overflow-hidden" style={{ minHeight: '300px' }}>
               <img
+                loading="lazy"
+                decoding="async"
                 key={step.image}
                 src={step.image}
                 alt={step.title}

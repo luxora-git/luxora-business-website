@@ -25,10 +25,22 @@ export default function GoogleAnalytics() {
 
   return (
     <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-        strategy="afterInteractive"
-      />
+      {/* gtag.js is injected by a tiny inline loader (Google's own async
+          pattern) rather than <Script src>, because <Script src> makes Next
+          emit a high-priority <link rel="preload"> for the ~185 KB library
+          that then competes with the hero image during LCP. It still loads
+          at the same moment (after hydration), and the commands queued on
+          dataLayer below are replayed when it arrives. */}
+      <Script id="gtag-loader" strategy="afterInteractive">
+        {`
+          (function () {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';
+            document.head.appendChild(s);
+          })();
+        `}
+      </Script>
       <Script id="google-analytics" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];

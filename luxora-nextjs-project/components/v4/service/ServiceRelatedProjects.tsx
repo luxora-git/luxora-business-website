@@ -63,6 +63,8 @@ export default function ServiceRelatedProjects({ data }: ServiceRelatedProjectsP
               style={{ borderColor: 'rgba(160,120,80,0.16)' }}
             >
               <img
+                loading="lazy"
+                decoding="async"
                 src={project.image}
                 alt={project.imageAlt}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"

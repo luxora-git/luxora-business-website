@@ -53,6 +53,8 @@ export default function GalleryCard({ project, variant = 'standard' }: GalleryCa
         style={{ borderColor: 'rgba(201,162,39,0.18)' }}
       >
         <img
+          loading="lazy"
+          decoding="async"
           src={project.coverImage.url}
           alt={project.coverImage.alt}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.03]"
@@ -96,6 +98,8 @@ export default function GalleryCard({ project, variant = 'standard' }: GalleryCa
       style={{ borderColor: 'rgba(160,120,80,0.16)' }}
     >
       <img
+        loading="lazy"
+        decoding="async"
         src={project.coverImage.url}
         alt={project.coverImage.alt}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"

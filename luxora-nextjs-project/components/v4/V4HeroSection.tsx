@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import gsap from 'gsap';
+// gsap is type-only here: it is loaded with a dynamic import so it stays off
+// the homepage's first-load JS (the first-load text entrance is pure CSS).
+import type GsapType from 'gsap';
 import { useConsultationModal } from './modal';
 import { luxoraStats } from '@/lib/content/global/stats';
 import { luxoraType } from '@/lib/design/luxoraDesignTokens';
@@ -74,9 +76,40 @@ export default function V4HeroSection() {
   const autoPlayRef     = useRef<ReturnType<typeof setInterval> | null>(null);
   const sectionRef      = useRef<HTMLElement>(null);
   const heroContentRef  = useRef<HTMLDivElement>(null);
-  const initialAnimDone = useRef(false);
   const ytPlayerRef     = useRef<any>(null);
   const ytApiLoaded     = useRef(false);
+  const gsapRef         = useRef<typeof GsapType | null>(null);
+
+  /* First-load text entrance is CSS (`.v4-hero-intro`, globals.css) so it
+     starts at first paint instead of after hydration. It applies only until
+     the visitor first leaves slide 0; after that every slide change —
+     including coming back to slide 0 — uses the gsap slide-change reveal.
+     (Derived-state update during render: React re-renders before commit, so
+     the class is never on screen together with a non-zero slide.) */
+  const [introActive, setIntroActive] = useState(true);
+  if (introActive && currentSlide !== 0) setIntroActive(false);
+
+  /* ── Hero video playback gating ───────────────────────────────────
+     Pause the YouTube player only while it cannot be seen: the hero is
+     scrolled well off-screen or the tab is hidden. It keeps playing under
+     the other slides (as before) so returning to slide 0 always cross-fades
+     into live motion. Saves CPU/battery/data and keeps scrolling smooth. */
+  const ytReadyRef        = useRef(false);
+  const heroInViewRef     = useRef(true);
+
+  const shouldVideoPlay = useCallback(
+    () => heroInViewRef.current && !document.hidden,
+    []
+  );
+
+  const syncVideoPlayback = useCallback(() => {
+    const player = ytPlayerRef.current;
+    if (!ytReadyRef.current || !player) return;
+    try {
+      if (shouldVideoPlay()) player.playVideo();
+      else player.pauseVideo();
+    } catch (_) {}
+  }, [shouldVideoPlay]);
 
   /* ── YouTube IFrame API — load once, kill captions on ready ── */
   useEffect(() => {
@@ -96,6 +129,9 @@ export default function V4HeroSection() {
             try {
               event.target.seekTo(3, true);
             } catch (_) {}
+            ytReadyRef.current = true;
+            // Already off-screen or tab hidden? Pause now.
+            if (!shouldVideoPlay()) syncVideoPlayback();
           },
           onStateChange: (event: any) => {
             // Re-kill captions every time playback starts
@@ -111,6 +147,8 @@ export default function V4HeroSection() {
                 const t = ytPlayerRef.current?.getCurrentTime?.() ?? 0;
                 if (t < 1) ytPlayerRef.current?.seekTo(3, true);
               } catch (_) {}
+              // Autoplay can start while the hero isn't actually visible.
+              if (ytReadyRef.current && !shouldVideoPlay()) syncVideoPlayback();
             }
           },
         },
@@ -132,30 +170,73 @@ export default function V4HeroSection() {
         document.head.appendChild(tag);
       }
     }
+    // Both callbacks are stable (ref-based), so this still runs once.
+  }, [shouldVideoPlay, syncVideoPlayback]);
+
+  /* Hero visibility + tab visibility → play/pause the video. The root
+     margin resumes playback before the hero scrolls back into view. */
+  useEffect(() => {
+    const section = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (section && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(([entry]) => {
+        heroInViewRef.current = entry.isIntersecting;
+        syncVideoPlayback();
+      }, { rootMargin: '400px 0px' });
+      io.observe(section);
+    }
+    const onVisibility = () => syncVideoPlayback();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [syncVideoPlayback]);
+
+  /* Warm gsap after mount so slide changes can animate synchronously. */
+  useEffect(() => {
+    let alive = true;
+    import('gsap').then((m) => {
+      if (alive) gsapRef.current = m.default;
+    }).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
-  /* ── GSAP text reveal ─────────────────────────────────────────── */
+  /* ── GSAP text reveal (slide changes only) ─────────────────────────
+     The first-load entrance is the CSS `.v4-hero-intro` animation (same
+     timeline: see globals.css). gsap only runs once the visitor has left
+     slide 0 at least once. */
   useEffect(() => {
+    if (introActive) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) return;
-    const first = !initialAnimDone.current;
-    initialAnimDone.current = true;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      if (first) {
-        tl.fromTo('[data-h-eyebrow]', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9 })
-          .fromTo('[data-h-heading]', { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, '-=0.5')
-          .fromTo('[data-h-desc]',    { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85 }, '-=0.3')
-          .fromTo('[data-h-cta]',     { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8  }, '-=0.4')
-          .fromTo('[data-h-trust]',   { opacity: 0       }, { opacity: 1,        duration: 0.7  }, '-=0.3')
-          .fromTo('[data-h-stats]',   { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7  }, '-=0.5');
-      } else {
+
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
+
+    const run = (gsap: typeof GsapType) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.fromTo('[data-h-eyebrow]', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35 })
           .fromTo('[data-h-heading]', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06 }, '-=0.1');
-      }
-    }, heroContentRef);
-    return () => ctx.revert();
-  }, [currentSlide]);
+      }, heroContentRef);
+    };
+
+    if (gsapRef.current) {
+      run(gsapRef.current);
+    } else {
+      import('gsap').then((m) => {
+        gsapRef.current = m.default;
+        run(m.default);
+      }).catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
+  }, [currentSlide, introActive]);
 
   /* ── Slide navigation ─────────────────────────────────────────── */
   const goToSlide = useCallback((index: number) => {
@@ -190,11 +271,9 @@ export default function V4HeroSection() {
 
   return (
     <>
-      <style jsx>{`
-        .kb { animation: kb 9s ease-in-out forwards; }
-        @keyframes kb { from { transform: scale(1.05); } to { transform: scale(1.0); } }
-      `}</style>
-
+      {/* Ken Burns `.v4-hero-kb` and the `scrollPulse` keyframes live in
+          app/globals.css (moved from styled-jsx, identical values) so they
+          are in the server-rendered CSS. */}
       <section
         id="v4-home"
         ref={sectionRef}
@@ -234,7 +313,7 @@ export default function V4HeroSection() {
               <img
                 src={s.image}
                 alt={s.imageAlt}
-                className={`w-full h-full object-cover ${i === currentSlide ? 'kb' : ''}`}
+                className={`w-full h-full object-cover ${i === currentSlide ? 'v4-hero-kb' : ''}`}
                 loading="lazy"
                 decoding="async"
                 onError={(e) => {
@@ -264,8 +343,9 @@ export default function V4HeroSection() {
         <div ref={heroContentRef} className="relative z-10 h-full flex flex-col">
 
           {isVideo ? (
-            /* ── VIDEO SLIDE: Centered cinematic layout */
-            <div className="flex-1 flex flex-col items-center justify-center text-center px-6 pt-24 pb-36">
+            /* ── VIDEO SLIDE: Centered cinematic layout. `v4-hero-intro`
+                 = CSS first-load text entrance (first visit to slide 0 only). */
+            <div className={`flex-1 flex flex-col items-center justify-center text-center px-6 pt-24 pb-36${introActive ? ' v4-hero-intro' : ''}`}>
               <div data-h-eyebrow className="mb-7">
                 <span
                   className="inline-flex items-center gap-2 text-[11px] md:text-[12px] tracking-[0.28em] uppercase font-semibold px-5 py-2.5 rounded-full"
@@ -499,13 +579,6 @@ export default function V4HeroSection() {
         </div>
 
       </section>
-
-      <style jsx global>{`
-        @keyframes scrollPulse {
-          0%,100% { opacity: 0.4; transform: scaleY(0.8); }
-          50%      { opacity: 1;   transform: scaleY(1);   }
-        }
-      `}</style>
     </>
   );
 }

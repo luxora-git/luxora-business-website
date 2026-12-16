@@ -1,9 +1,9 @@
-import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
-import { GalleryBrowser, GalleryBreadcrumbJsonLd } from '@/components/v4/gallery';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import GalleryBrowserSection from '@/components/v4/gallery/GalleryBrowserSection';
+import GalleryBreadcrumbJsonLd from '@/components/v4/gallery/GalleryBreadcrumbJsonLd';
 import GallerySection from '@/components/v4/gallery/layout/GallerySection';
 import GallerySectionHeader from '@/components/v4/gallery/layout/GallerySectionHeader';
 import PageHero from '@/components/v4/common/PageHero';
@@ -12,7 +12,8 @@ import GalleryFeaturedCard from '@/components/v4/gallery/cards/GalleryFeaturedCa
 import GalleryEditorialCard from '@/components/v4/gallery/cards/GalleryEditorialCard';
 import GalleryCompactCard from '@/components/v4/gallery/cards/GalleryCompactCard';
 import GalleryRail from '@/components/v4/gallery/rails/GalleryRail';
-import { SoftGeometry, MinimalEditorial } from '@/components/v4/background';
+import SoftGeometry from '@/components/v4/background/scenes/SoftGeometry';
+import MinimalEditorial from '@/components/v4/background/scenes/MinimalEditorial';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { galleryCategories, getGalleryCategory } from '@/lib/content/gallery/categories';
 import { getProjectsByCategory } from '@/lib/content/gallery/projects';
@@ -144,9 +145,7 @@ export default function GalleryCategoryPage({ params }: CategoryPageProps) {
         patterns={<MinimalEditorial id={`gallery-category-${category.slug}-b`} />}
       >
         <GallerySectionHeader eyebrow="Full Gallery" title="Every Design in" titleItalic={category.label} className="mb-10" />
-        <Suspense fallback={null}>
-          <GalleryBrowser projects={projects} lockedCategory={category.slug} />
-        </Suspense>
+        <GalleryBrowserSection projects={projects} lockedCategory={category.slug} />
       </GallerySection>
 
       <GlobalClosingCTA

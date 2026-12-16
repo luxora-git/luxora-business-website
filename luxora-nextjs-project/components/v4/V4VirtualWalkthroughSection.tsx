@@ -236,6 +236,7 @@ export default function V4VirtualWalkthroughSection() {
               {!loaded && <LoadingOverlay />}
               <iframe
                 src={TOUR_URL}
+                loading="lazy"
                 className="absolute inset-0 w-full h-full border-0"
                 allow="fullscreen; vr; xr-spatial-tracking; gyroscope; accelerometer"
                 allowFullScreen

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { useRef } from 'react';
+import Image from 'next/image';
 import EstimatorPrimaryCTA from '../EstimatorPrimaryCTA';
 import { useHeroParallax } from '@/lib/useScrollReveal';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
@@ -37,40 +37,35 @@ export interface EstimatorHeroProps {
  * wrapper also overscans by 16px on each edge, comfortably more than the
  * parallax's ~8px max shift (factor 0.08), so no edge gap is ever exposed.
  *
+ * Performance: the hero photo is a next/image with `priority` (the LCP
+ * element), and the text entrance plus Ken Burns run as static CSS from
+ * app/v4-extracted.css (`v4x-est-hero-*`, `v4x-estimator-hero-kb`) with the
+ * same durations, offsets and distances the old GSAP timeline used, so the
+ * server-rendered text never shows, blinks out and re-enters at hydration.
+ *
  * TODO (later phase): swap /img/General/hero-banner-living-1.webp for
  * dedicated estimator photography once the Photography Specification's
  * assets are sourced.
  */
 export default function EstimatorHero({ content, onStart }: EstimatorHeroProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
   useHeroParallax(sectionRef, '[data-hero-image]', 0.08);
 
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.fromTo('[data-hero-eyebrow]', { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.8 })
-        .fromTo('[data-hero-heading]', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, '-=0.45')
-        .fromTo('[data-hero-subheading]', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, '-=0.35')
-        .fromTo('[data-hero-cta]', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.75 }, '-=0.4');
-    }, contentRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section ref={sectionRef} className="relative min-h-[640px] md:h-[820px] overflow-hidden">
       <div data-hero-image className="absolute -top-4 -bottom-4 left-0 right-0">
-        <img
+        <Image
           src="/img/General/hero-banner-living-1.webp"
           alt="A Luxora family at home in their premium living room — the standard every estimate is built around"
-          className="estimator-hero-kb absolute inset-0 w-full h-full object-cover object-[40%_42%] md:object-[46%_42%]"
+          fill
+          priority
+          // Served as the original file (no optimizer re-encode) so the
+          // photo's pixels are unchanged; `priority` still preloads it.
+          unoptimized
+          sizes="100vw"
+          className="v4x-estimator-hero-kb absolute inset-0 w-full h-full object-cover object-[40%_42%] md:object-[46%_42%]"
           style={{ filter: 'saturate(0.94) contrast(1.04) brightness(0.98)' }}
-          loading="eager"
         />
       </div>
 
@@ -103,11 +98,10 @@ export default function EstimatorHero({ content, onStart }: EstimatorHeroProps) 
       />
 
       <div
-        ref={contentRef}
         className="relative z-10 min-h-[640px] md:h-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 flex flex-col justify-center pt-28 pb-16 md:py-0 md:pb-14"
       >
         <div className="max-w-[680px]">
-          <div data-hero-eyebrow className="mb-4 md:mb-6">
+          <div data-hero-eyebrow className="v4x-est-hero-eyebrow mb-4 md:mb-6">
             <span
               className="inline-flex items-center gap-2 text-[11px] md:text-[12px] tracking-[0.28em] uppercase font-semibold px-4 py-2 rounded-full"
               style={{
@@ -130,17 +124,17 @@ export default function EstimatorHero({ content, onStart }: EstimatorHeroProps) 
             className="font-playfair font-normal text-white leading-[1.06] tracking-[-0.025em] mb-5 md:mb-6 drop-shadow-2xl"
             style={{ fontSize: 'clamp(2.5rem, 5.2vw, 4.8rem)' }}
           >
-            <span data-hero-heading className="block text-balance">
+            <span data-hero-heading className="v4x-est-hero-heading-1 block text-balance">
               {content.headline}
             </span>
-            <span data-hero-heading className="block font-playfair italic text-balance" style={{ color: 'rgba(253,250,246,0.92)' }}>
+            <span data-hero-heading className="v4x-est-hero-heading-2 block font-playfair italic text-balance" style={{ color: 'rgba(253,250,246,0.92)' }}>
               {content.headlineItalic}
             </span>
           </h1>
 
           <p
             data-hero-subheading
-            className="text-base md:text-[1.1rem] font-light leading-[1.75] mb-2 md:mb-3 max-w-[480px] drop-shadow-md"
+            className="v4x-est-hero-sub-1 text-base md:text-[1.1rem] font-light leading-[1.75] mb-2 md:mb-3 max-w-[480px] drop-shadow-md"
             style={{ color: 'rgba(253,250,246,0.78)' }}
           >
             {content.subheading}
@@ -148,13 +142,13 @@ export default function EstimatorHero({ content, onStart }: EstimatorHeroProps) 
 
           <p
             data-hero-subheading
-            className="text-sm md:text-base font-semibold tracking-wide mb-6 md:mb-10"
+            className="v4x-est-hero-sub-2 text-sm md:text-base font-semibold tracking-wide mb-6 md:mb-10"
             style={{ color: luxoraColors.goldLight }}
           >
             {content.promise}
           </p>
 
-          <div data-hero-cta className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div data-hero-cta className="v4x-est-hero-cta flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <EstimatorPrimaryCTA onClick={onStart}>{content.primaryCta.label}</EstimatorPrimaryCTA>
 
             <a
@@ -175,25 +169,6 @@ export default function EstimatorHero({ content, onStart }: EstimatorHeroProps) 
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        .estimator-hero-kb {
-          animation: estimatorHeroKb 30s ease-out forwards;
-        }
-        @keyframes estimatorHeroKb {
-          from {
-            transform: scale(1);
-          }
-          to {
-            transform: scale(1.03);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .estimator-hero-kb {
-            animation: none;
-          }
-        }
-      `}</style>
     </section>
   );
 }

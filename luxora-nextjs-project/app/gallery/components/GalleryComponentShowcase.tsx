@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
-import { LuxuryGrain } from '@/components/v4/background';
+import LuxuryGrain from '@/components/v4/background/LuxuryGrain';
 
 import {
   GalleryContainer,
@@ -55,8 +56,11 @@ import {
   GalleryPagination,
 } from '@/components/v4/gallery/common';
 
-import { GalleryBottomFilterSheet, GalleryHorizontalScroller } from '@/components/v4/gallery/mobile';
-import { useLightbox } from '@/components/v4/lightbox';
+import GalleryHorizontalScroller from '@/components/v4/gallery/mobile/GalleryHorizontalScroller';
+import { useLightbox } from '@/components/v4/lightbox/LightboxContext';
+
+/** Loaded on demand (it pulls in framer-motion), mounted on first open, then kept mounted so its exit animation plays. */
+const GalleryBottomFilterSheet = dynamic(() => import('@/components/v4/gallery/mobile/GalleryBottomFilterSheet'), { ssr: false });
 
 /* ──────────────────────────────────────────────────────────────────────
  * Sample data — real images already in /public, Luxora-toned copy.
@@ -120,6 +124,7 @@ export default function GalleryComponentShowcase() {
 
   /* Bottom filter sheet demo state */
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetMounted, setSheetMounted] = useState(false);
 
   return (
     <main style={{ background: luxoraColors.ivory }}>
@@ -617,30 +622,38 @@ export default function GalleryComponentShowcase() {
         </ShowcaseEntry>
 
         <ShowcaseEntry name="GalleryBottomFilterSheet" note="keyboard: Esc closes; click the backdrop to close">
-          <GalleryButton variant="ghost" onClick={() => setSheetOpen(true)}>
+          <GalleryButton
+            variant="ghost"
+            onClick={() => {
+              setSheetMounted(true);
+              setSheetOpen(true);
+            }}
+          >
             Open Filter Sheet
           </GalleryButton>
-          <GalleryBottomFilterSheet
-            isOpen={sheetOpen}
-            onClose={() => setSheetOpen(false)}
-            title="Refine Designs"
-            footer={
-              <>
-                <GalleryButton variant="secondary" className="flex-1" onClick={() => setSheetOpen(false)}>
-                  Clear All
-                </GalleryButton>
-                <GalleryButton variant="primary" className="flex-1" onClick={() => setSheetOpen(false)}>
-                  Show Results
-                </GalleryButton>
-              </>
-            }
-          >
-            <div className="flex flex-wrap gap-2.5 mb-6">
-              <GalleryFilterChip label="Scandinavian" active onClick={() => {}} />
-              <GalleryFilterChip label="Contemporary" onClick={() => {}} />
-              <GalleryFilterChip label="Luxury" onClick={() => {}} />
-            </div>
-          </GalleryBottomFilterSheet>
+          {sheetMounted && (
+            <GalleryBottomFilterSheet
+              isOpen={sheetOpen}
+              onClose={() => setSheetOpen(false)}
+              title="Refine Designs"
+              footer={
+                <>
+                  <GalleryButton variant="secondary" className="flex-1" onClick={() => setSheetOpen(false)}>
+                    Clear All
+                  </GalleryButton>
+                  <GalleryButton variant="primary" className="flex-1" onClick={() => setSheetOpen(false)}>
+                    Show Results
+                  </GalleryButton>
+                </>
+              }
+            >
+              <div className="flex flex-wrap gap-2.5 mb-6">
+                <GalleryFilterChip label="Scandinavian" active onClick={() => {}} />
+                <GalleryFilterChip label="Contemporary" onClick={() => {}} />
+                <GalleryFilterChip label="Luxury" onClick={() => {}} />
+              </div>
+            </GalleryBottomFilterSheet>
+          )}
         </ShowcaseEntry>
       </ShowcaseCategory>
     </main>

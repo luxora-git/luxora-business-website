@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
 import LegalPageLayout, { LegalSection, LegalList, LegalOperatorNotice } from '@/components/v4/common/LegalPageLayout';
 import { luxoraContact } from '@/lib/content/global/contact';
 

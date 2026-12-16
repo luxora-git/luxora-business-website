@@ -121,6 +121,8 @@ export default function ServiceBeforeAfter({ data }: ServiceBeforeAfterProps) {
           >
             <div className="absolute inset-0">
               <img
+                loading="lazy"
+                decoding="async"
                 src={current.after}
                 alt={`${current.title} after renovation`}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
@@ -135,6 +137,8 @@ export default function ServiceBeforeAfter({ data }: ServiceBeforeAfterProps) {
 
             <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}>
               <img
+                loading="lazy"
+                decoding="async"
                 src={current.before}
                 alt={`${current.title} before renovation`}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"

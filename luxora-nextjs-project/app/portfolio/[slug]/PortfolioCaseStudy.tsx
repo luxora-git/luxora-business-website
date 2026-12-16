@@ -8,8 +8,8 @@ import GallerySection from '@/components/v4/gallery/layout/GallerySection';
 import GallerySectionHeader from '@/components/v4/gallery/layout/GallerySectionHeader';
 import PageHero from '@/components/v4/common/PageHero';
 import GlobalClosingCTA from '@/components/v4/common/GlobalClosingCTA';
-import { LuxuryGrain } from '@/components/v4/background';
-import { useLightbox } from '@/components/v4/lightbox';
+import LuxuryGrain from '@/components/v4/background/LuxuryGrain';
+import { useLightbox } from '@/components/v4/lightbox/LightboxContext';
 
 export default function PortfolioCaseStudy({
   project,

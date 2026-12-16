@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ServicePageShell } from '@/components/v4/service';
-import { GalleryBreadcrumbJsonLd } from '@/components/v4/gallery';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
+import GalleryBreadcrumbJsonLd from '@/components/v4/gallery/GalleryBreadcrumbJsonLd';
 import { galleryProjects, getGalleryProject, getRelatedProjects } from '@/lib/content/gallery/projects';
 import { getGalleryCategory } from '@/lib/content/gallery/categories';
 import GalleryDesignDetail from './GalleryDesignDetail';

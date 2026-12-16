@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import V4Navbar from '@/components/v4/V4Navbar';
 import V4FooterSection from '@/components/v4/V4FooterSection';
@@ -39,16 +38,19 @@ export default function EstimatorPageShell({ children }: EstimatorPageShellProps
   const showFullChrome = FULL_CHROME_SCREENS.includes(currentScreen);
 
   return (
-    <motion.div
+    // CSS page-mount fade (.v4-page-fade, globals.css) — same .4s easeOut as
+    // the old framer motion.div, but paints before hydration. Mounted once,
+    // so it plays once (screen changes re-render, they don't remount it).
+    <div
+      className="v4-page-fade"
       style={{ minHeight: '100vh', backgroundColor: luxoraColors.warmCream }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      {showFullChrome && <V4SmoothScroll />}
+      {/* Landing/Proposal use useScrollReveal + ScrollTrigger (and the
+          landing hero parallax scrubs), so keep Lenis synced to it. */}
+      {showFullChrome && <V4SmoothScroll syncScrollTrigger />}
       {showFullChrome ? <V4Navbar /> : <EstimatorHeader />}
       {children}
       {showFullChrome && <V4FooterSection />}
-    </motion.div>
+    </div>
   );
 }

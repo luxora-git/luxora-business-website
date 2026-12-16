@@ -3,7 +3,11 @@ import type { Config } from 'tailwindcss'
 const config: Config = {
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    // Subfolders only (v4, analytics, seo, and any future folder). The loose
+    // components/*.tsx files at the root are legacy pre-V4 sections that
+    // nothing imports; scanning them added ~400 unused utilities to the
+    // render-blocking stylesheet on every page.
+    './components/*/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     // Design System V2 class recipes live in lib/design — without this
     // glob, Tailwind would purge every class that only appears there.

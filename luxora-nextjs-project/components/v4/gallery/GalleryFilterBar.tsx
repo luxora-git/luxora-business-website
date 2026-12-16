@@ -1,10 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { createChunkLoader, useLazyComponent, usePrefetchChunk } from '@/lib/lazyChunk';
+import ChunkPendingOverlay from '../common/ChunkPendingOverlay';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import GallerySearchBar from './GallerySearchBar';
-import GalleryFilterDrawer from './GalleryFilterDrawer';
 import type { GalleryFilterFacets, GalleryFilterState } from '@/lib/content/gallery/types';
+
+/**
+ * The drawer (and framer-motion, which it needs) is loaded on demand so it
+ * stays out of the gallery pages' first-load JS. It is prefetched on first
+ * user intent or idle, mounted on first open, and kept mounted so its exit
+ * animation still plays. A failed load is retried and never crashes the page
+ * (see lib/lazyChunk).
+ */
+const galleryFilterDrawerChunk = createChunkLoader(() => import('./GalleryFilterDrawer'));
 
 export interface GalleryFilterBarProps {
   facets: GalleryFilterFacets;
@@ -25,7 +35,10 @@ const activeFacetCount = (filters: GalleryFilterState) =>
  */
 export default function GalleryFilterBar({ facets, filters, onChange, onClear, hideCategoryPills }: GalleryFilterBarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [GalleryFilterDrawer, ensureDrawer] = useLazyComponent(galleryFilterDrawerChunk);
+  usePrefetchChunk(galleryFilterDrawerChunk.load);
   const count = activeFacetCount(filters);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   return (
     <div className="mb-12" data-v4-reveal>
@@ -68,7 +81,12 @@ export default function GalleryFilterBar({ facets, filters, onChange, onClear, h
         <GallerySearchBar value={filters.query} onChange={(query) => onChange({ query })} />
         <button
           type="button"
-          onClick={() => setDrawerOpen(true)}
+          onClick={() => {
+            setDrawerOpen(true);
+            ensureDrawer().then((ok) => {
+              if (!ok) setDrawerOpen(false);
+            });
+          }}
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-[11px] font-semibold tracking-[0.08em] uppercase flex-shrink-0 transition-all duration-300 hover:-translate-y-0.5"
           style={{ border: '1.5px solid rgba(201,162,39,0.35)', color: luxoraColors.espresso, background: '#FDFAF6' }}
         >
@@ -79,14 +97,18 @@ export default function GalleryFilterBar({ facets, filters, onChange, onClear, h
         </button>
       </div>
 
-      <GalleryFilterDrawer
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        facets={facets}
-        filters={filters}
-        onChange={onChange}
-        onClear={onClear}
-      />
+      {GalleryFilterDrawer ? (
+        <GalleryFilterDrawer
+          isOpen={drawerOpen}
+          onClose={closeDrawer}
+          facets={facets}
+          filters={filters}
+          onChange={onChange}
+          onClear={onClear}
+        />
+      ) : (
+        drawerOpen && <ChunkPendingOverlay onCancel={closeDrawer} zIndex={280} />
+      )}
     </div>
   );
 }

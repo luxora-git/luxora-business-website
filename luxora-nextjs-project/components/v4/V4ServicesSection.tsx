@@ -89,6 +89,8 @@ export default function V4ServicesSection() {
                 cropped regardless of content length or viewport size. */}
             <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
               <img
+                loading="lazy"
+                decoding="async"
                 src="/img/PROJECT%20BASED/LIVING%20ROOM%20DESIGN/Krish%20ji%20S.F.%20A01_View130000.webp"
                 alt="Luxora signature interior"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"

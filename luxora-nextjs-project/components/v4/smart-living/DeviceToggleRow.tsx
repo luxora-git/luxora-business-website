@@ -15,12 +15,12 @@ interface DeviceToggleRowProps {
 export default function DeviceToggleRow({ icon, label, statusLabel, active, isLast, onToggle }: DeviceToggleRowProps) {
   return (
     <div
-      className="v4-device-row flex items-center gap-3.5 py-3.5 px-2.5 -mx-2.5 rounded-xl cursor-pointer group"
+      className="v4x-device-row flex items-center gap-3.5 py-3.5 px-2.5 -mx-2.5 rounded-xl cursor-pointer group"
       style={{ borderBottom: isLast ? 'none' : '1px solid rgba(180,140,95,0.10)' }}
       onClick={onToggle}
     >
       <div
-        className="v4-device-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300"
+        className="v4x-device-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300"
         style={{
           background: active ? 'rgba(201,162,39,0.14)' : 'rgba(44,31,20,0.05)',
           color: active ? '#C9A227' : '#9C7B68',
@@ -40,19 +40,6 @@ export default function DeviceToggleRow({ icon, label, statusLabel, active, isLa
       </div>
 
       <Toggle on={active} onToggle={onToggle} label={label} />
-
-      <style jsx>{`
-        .v4-device-row {
-          transition: background 0.3s ease, transform 0.25s ease;
-        }
-        .v4-device-row:hover {
-          background: rgba(201, 162, 39, 0.05);
-          transform: translateX(2px);
-        }
-        .v4-device-row:active .v4-device-icon {
-          transform: scale(0.92);
-        }
-      `}</style>
     </div>
   );
 }

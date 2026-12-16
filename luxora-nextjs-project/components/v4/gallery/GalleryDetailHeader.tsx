@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import type { GalleryProject } from '@/lib/content/gallery/types';
 
@@ -24,7 +25,7 @@ export default function GalleryDetailHeader({ project, categoryLabel }: GalleryD
   return (
     <div>
       <div className="relative rounded-3xl overflow-hidden h-[360px] md:h-[520px] border shadow-[0_24px_70px_rgba(100,60,20,0.14)] mb-10" style={{ borderColor: 'rgba(201,162,39,0.18)' }}>
-        <img src={project.coverImage.url} alt={project.coverImage.alt} className="absolute inset-0 w-full h-full object-cover" loading="eager" />
+        <Image src={project.coverImage.url} alt={project.coverImage.alt} fill priority unoptimized sizes="100vw" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,14,6,0.05) 0%, transparent 30%, rgba(20,14,6,0.35) 100%)' }} />
         <span
           className="absolute top-6 left-6 inline-block text-[10px] font-semibold tracking-[0.2em] uppercase px-4 py-2 rounded-full"

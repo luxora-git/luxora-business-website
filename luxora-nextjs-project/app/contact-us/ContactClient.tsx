@@ -1,8 +1,8 @@
 'use client';
 
-import { ServicePageShell } from '@/components/v4/service';
+import ServicePageShell from '@/components/v4/service/ServicePageShell';
 import LegalPageLayout, { LegalSection } from '@/components/v4/common/LegalPageLayout';
-import { useConsultationModal } from '@/components/v4/modal';
+import { useConsultationModal } from '@/components/v4/modal/ConsultationModalContext';
 import { luxoraContact, luxoraLegalEntity } from '@/lib/content/global/contact';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 

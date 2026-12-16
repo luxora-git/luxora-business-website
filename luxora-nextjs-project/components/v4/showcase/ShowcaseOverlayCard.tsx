@@ -38,6 +38,7 @@ export default function ShowcaseOverlayCard({
     >
       <div className={`relative overflow-hidden ${imageWrapClassName}`}>
         <img
+          fetchPriority="low"
           src={image}
           alt={imageAlt ?? title}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
