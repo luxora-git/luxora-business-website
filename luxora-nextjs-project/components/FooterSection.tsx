@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { luxoraContact } from '@/lib/content/global/contact';
 
 const socialLinks = [
   {
@@ -164,8 +165,8 @@ export default function FooterSection() {
                 </svg>
                 <div>
                   <span className="text-[10px] tracking-[0.15em] uppercase text-white/30 font-medium block mb-0.5">Phone</span>
-                  <a href="tel:+91733993930" className="text-white/70 hover:text-luxora-gold text-sm transition-colors duration-300">
-                    +91 73399 93930
+                  <a href={luxoraContact.phone.href} className="text-white/70 hover:text-luxora-gold text-sm transition-colors duration-300">
+                    {luxoraContact.phone.display}
                   </a>
                 </div>
               </li>
