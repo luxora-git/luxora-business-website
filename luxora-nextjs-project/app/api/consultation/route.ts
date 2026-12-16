@@ -35,6 +35,9 @@ import {
  * rather than re-implementing either integration.
  */
 
+/** Run next to the landing page (Mumbai) so lead submits are fast for Indian visitors. */
+export const preferredRegion = 'bom1';
+
 interface ConsultationPayload {
   fullName: string;
   mobileNumber: string;

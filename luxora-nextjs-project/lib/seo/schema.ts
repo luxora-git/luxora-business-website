@@ -61,7 +61,7 @@ export function organizationSchema() {
       'Wardrobe design',
       'Home automation',
       'Commercial and office interior design',
-      'Turnkey interior design',
+      'End-to-end interior design',
     ],
     sameAs: BUSINESS.sameAs,
   };

@@ -41,6 +41,24 @@ export interface LightboxPanelContent {
   relatedLinks?: LightboxRelatedLink[];
   /** Overrides the variant's default FAQ set. */
   faqs?: LightboxFaqItem[];
+  /** Overrides the "Why Choose Luxora" list (e.g. the ad landing page keeps it free of pricing claims). */
+  whyChoose?: string[];
+  /** Overrides the pinned footer CTAs (e.g. the ad landing page opens its own form instead of the site modal). */
+  actions?: LightboxActions;
+}
+
+export interface LightboxAction {
+  label: string;
+  /** Runs after the lightbox closes. */
+  onClick?: () => void;
+  href?: string;
+  /** Opens href in a new tab (e.g. WhatsApp). */
+  external?: boolean;
+}
+
+export interface LightboxActions {
+  primary: LightboxAction;
+  secondary?: LightboxAction;
 }
 
 export interface OpenLightboxOptions {

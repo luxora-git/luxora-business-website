@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { luxoraColors } from '@/lib/design/luxoraDesignTokens';
 import { luxoraPriceCalculatorUrl } from '@/lib/content/global/contact';
 import { useConsultationModal } from '../modal';
-import type { LightboxFaqItem, LightboxPanelContent, LightboxVariant } from './types';
+import type { LightboxAction, LightboxFaqItem, LightboxPanelContent, LightboxVariant } from './types';
 
 const WHY_CHOOSE_LUXORA = ['Custom Designs', 'Premium Materials', 'Expert Designers', 'Transparent Pricing', 'End-to-End Execution'];
 
@@ -36,7 +36,7 @@ function defaultFaqs(variant: LightboxVariant, title: string): LightboxFaqItem[]
     },
     {
       question: 'How long will execution take?',
-      answer: 'Most single-room work is delivered in 2–3 weeks; full-home projects typically take 8–10 weeks depending on scale.',
+      answer: 'Single rooms usually take 2–3 weeks. Full homes average 45 days; the exact timeline depends on the project and is confirmed when the design is signed off.',
     },
     {
       question: 'How do I get started?',
@@ -74,6 +74,43 @@ function DownloadIcon() {
     <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
     </svg>
+  );
+}
+
+const ACTION_CLASS =
+  'inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full font-bold text-[12px] tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5';
+
+/** A caller-supplied footer action (used by the ad landing page). */
+function PanelActionButton({ action, primary = false, onClose }: { action: LightboxAction; primary?: boolean; onClose: () => void }) {
+  const style = primary
+    ? { background: luxoraColors.gold, color: '#1C1005' }
+    : { background: 'transparent', color: luxoraColors.espresso, border: `1px solid ${luxoraColors.gold}` };
+  if (action.href) {
+    return (
+      <a
+        href={action.href}
+        target={action.external ? '_blank' : undefined}
+        rel={action.external ? 'noopener noreferrer' : undefined}
+        onClick={() => action.onClick?.()}
+        className={ACTION_CLASS}
+        style={style}
+      >
+        {action.label}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        action.onClick?.();
+      }}
+      className={ACTION_CLASS}
+      style={style}
+    >
+      {action.label}
+    </button>
   );
 }
 
@@ -224,7 +261,7 @@ export default function LightboxPanel({ content, onClose }: LightboxPanelProps) 
             Why Choose Luxora
           </h3>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {WHY_CHOOSE_LUXORA.map((item) => (
+            {(content.whyChoose ?? WHY_CHOOSE_LUXORA).map((item) => (
               <li key={item} className="flex items-center gap-2.5 text-[13px]" style={{ color: luxoraColors.espresso }}>
                 <span
                   className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
@@ -311,21 +348,30 @@ export default function LightboxPanel({ content, onClose }: LightboxPanelProps) 
         className="flex-shrink-0 px-6 md:px-8 py-5 flex flex-col gap-3"
         style={{ borderTop: '1px solid rgba(160,120,80,0.14)', background: luxoraColors.ivory }}
       >
-        <button
-          type="button"
-          onClick={openConsultation}
-          className="inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full font-bold text-[12px] tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5"
-          style={{ background: luxoraColors.gold, color: '#1C1005' }}
-        >
-          Book Free Consultation
-        </button>
-        <Link
-          href={luxoraPriceCalculatorUrl}
-          className="inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full font-bold text-[12px] tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5"
-          style={{ background: 'transparent', color: luxoraColors.gold, border: `1px solid ${luxoraColors.gold}` }}
-        >
-          Get Free Estimate
-        </Link>
+        {content.actions ? (
+          <>
+            <PanelActionButton action={content.actions.primary} primary onClose={onClose} />
+            {content.actions.secondary && <PanelActionButton action={content.actions.secondary} onClose={onClose} />}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={openConsultation}
+              className="inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full font-bold text-[12px] tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5"
+              style={{ background: luxoraColors.gold, color: '#1C1005' }}
+            >
+              Book Free Consultation
+            </button>
+            <Link
+              href={luxoraPriceCalculatorUrl}
+              className="inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full font-bold text-[12px] tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5"
+              style={{ background: 'transparent', color: luxoraColors.gold, border: `1px solid ${luxoraColors.gold}` }}
+            >
+              Get Free Estimate
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );

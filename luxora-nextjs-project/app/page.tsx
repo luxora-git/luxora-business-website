@@ -7,7 +7,7 @@ export const metadata: Metadata = buildMetadata({
   // "Luxora Interiors" is preserved in the description and Organization schema.
   title: { absolute: 'Luxora — Interior Designers in Jaipur' },
   description:
-    'Luxora Interiors (Luxora) is a Jaipur interior design studio crafting premium residential and commercial spaces — full-home interiors, modular kitchens, wardrobes, home automation and turnkey execution. Book a free design consultation.',
+    'Luxora Interiors (Luxora) is a Jaipur interior design studio crafting premium residential and commercial spaces — full-home interiors, modular kitchens, wardrobes, home automation and end-to-end execution. Book a free design consultation.',
   path: '/',
 });
 

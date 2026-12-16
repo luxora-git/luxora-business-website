@@ -128,5 +128,8 @@ export function normalizeIndianMobile(raw: string): string | undefined {
   let digits = raw.replace(/\D/g, '');
   if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
   if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-  return /^[6-9]\d{9}$/.test(digits) ? digits : undefined;
+  if (!/^[6-9]\d{9}$/.test(digits)) return undefined;
+  // Reject obvious junk: seven or more identical digits in a row, or a straight run.
+  if (/(\d)\1{6,}/.test(digits) || digits === '9876543210' || digits === '6789012345') return undefined;
+  return digits;
 }

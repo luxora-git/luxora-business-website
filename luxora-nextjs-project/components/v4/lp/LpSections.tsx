@@ -6,7 +6,6 @@ import {
   lpPromise,
   lpStats,
   lpHomes,
-  lpRooms,
   LP_VR,
   lpProcess,
   lpProcessFootnote,
@@ -18,7 +17,7 @@ import {
 } from '@/lib/content/lp/fullHomeJaipur';
 import { LP_REVIEWS_ARE_REAL, lpReviews } from '@/lib/content/lp/reviews';
 import LpLeadForm from './LpLeadForm';
-import LpGallery from './LpGallery';
+import LpDesignGallery from './LpDesignGallery';
 import { LpCallLink, LpCtaButton, LpPresetButton, LpWhatsAppLink } from './LpLinks';
 import { LpIcon, LpPlayIcon, LpPinIcon, LpStars } from './LpIcons';
 
@@ -115,7 +114,7 @@ export function LpPromise() {
             <h2 className="lp-h2">Every Luxora home includes</h2>
           </div>
           <LpCtaButton location="lp_promise" className="lp-btn lp-btn--gold lp-btn--pill">
-            Claim your free site visit
+            Book free site visit
           </LpCtaButton>
         </div>
         <div className="lp-promise__grid">
@@ -167,7 +166,7 @@ export function LpHomes() {
       <div className="lp-wrap">
         <div className="lp-sechead">
           <h2 className="lp-h2">Which home are we designing for you?</h2>
-          <p className="lp-lead">Pick your home type and get a free quote for the whole home.</p>
+          <p className="lp-lead">Pick your home type and book a free site visit for the whole home.</p>
         </div>
         <div className="lp-homes">
           {lpHomes.map((h) => (
@@ -186,7 +185,7 @@ export function LpHomes() {
                 <span className="lp-pill lp-pill--solid">{h.tag}</span>
                 <span className="lp-home__title">{h.title}</span>
                 <span className="lp-home__text">{h.text}</span>
-                <span className="lp-home__cta">Get a free quote</span>
+                <span className="lp-home__cta">Book free site visit</span>
               </span>
             </LpPresetButton>
           ))}
@@ -196,41 +195,30 @@ export function LpHomes() {
   );
 }
 
-/* ── Room gallery ─────────────────────────────────────────────────── */
+/* ── Design gallery ───────────────────────────────────────────────── */
 
-export function LpRoomsSection() {
+export function LpGallerySection() {
   return (
-    <section className="lp-sec lp-sec--sand">
+    <section className="lp-sec lp-sec--sand lp-gallerysec">
       <div className="lp-wrap">
-        <div className="lp-sechead lp-sechead--split">
+        <LpDesignGallery />
+        <div className="lp-gallery__band">
           <div>
-            <h2 className="lp-h2">
-              Real Luxora homes, <Accent>room by room</Accent>
-            </h2>
-            <p className="lp-lead">Client-approved 3D designs from our Jaipur projects. Tap a room.</p>
+            <p className="lp-gallery__sidetitle">Want this level of detail in your home?</p>
+            <p className="lp-gallery__sidetext">Every room of your home is designed in 3D, like these, before work begins.</p>
           </div>
-          <LpWhatsAppLink
-            message="Hi Luxora, I would like to share my floor plan for a full home interior."
-            location="lp_gallery"
-            className="lp-btn lp-btn--waline lp-btn--pill"
-          >
-            Send us your floor plan
-          </LpWhatsAppLink>
-        </div>
-        <div className="lp-gallery">
-          <LpGallery rooms={lpRooms} />
-          <aside className="lp-gallery__side">
-            <div>
-              <p className="lp-gallery__sidetitle">Want this level of detail in your home?</p>
-              <p className="lp-gallery__sidetext">Every room of your home is designed in 3D, like these, before work begins.</p>
-            </div>
-            <div className="lp-gallery__sideactions">
-              <LpCtaButton location="lp_gallery" className="lp-btn lp-btn--gold lp-btn--block">
-                Book a free site visit
-              </LpCtaButton>
-              <LpCallLink location="lp_gallery" className="lp-btn lp-btn--ghostlight lp-btn--block" />
-            </div>
-          </aside>
+          <div className="lp-gallery__sideactions">
+            <LpCtaButton location="lp_gallery" className="lp-btn lp-btn--gold lp-btn--pill">
+              Book free site visit
+            </LpCtaButton>
+            <LpWhatsAppLink
+              message="Hi Luxora, I would like to share my floor plan for a full home interior."
+              location="lp_gallery"
+              className="lp-btn lp-btn--ghostlight lp-btn--pill"
+            >
+              Send us your floor plan
+            </LpWhatsAppLink>
+          </div>
         </div>
       </div>
     </section>
@@ -312,7 +300,7 @@ export function LpProcess() {
         <p className="lp-footnote">{lpProcessFootnote}</p>
         <div className="lp-center">
           <LpCtaButton location="lp_process" className="lp-btn lp-btn--dark lp-btn--pill">
-            Start with a free site visit
+            Book free site visit
           </LpCtaButton>
         </div>
       </div>
@@ -365,50 +353,53 @@ export function LpCompare() {
 export function LpReviews() {
   const showQuotes = LP_REVIEWS_ARE_REAL && lpReviews.length > 0;
   return (
-    <section className="lp-sec lp-sec--sand">
-      <div className="lp-wrap lp-reviews">
-        <div className="lp-reviews__card">
+    <section className="lp-sec lp-sec--cream">
+      <div className="lp-wrap">
+        <div className="lp-sechead lp-sechead--split">
           <div>
-            <p className="lp-reviews__over">Rated on Google</p>
-            <p className="lp-reviews__score">
-              <span>{luxoraStats.clientRating}</span>
-              <LpStars className="lp-stars--lg" />
-            </p>
-            <p className="lp-reviews__count">From {luxoraStats.googleReviewCount} Google reviews</p>
+            <p className="lp-kicker">What our clients say</p>
+            <h2 className="lp-h2">
+              Rated {luxoraStats.clientRating} on Google by <Accent>{luxoraStats.googleReviewCount} reviewers</Accent>
+            </h2>
           </div>
-          <a href={LP_GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer" data-cta-location="lp_reviews" className="lp-btn lp-btn--light lp-btn--block">
+          <a href={LP_GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer" data-cta-location="lp_reviews" className="lp-btn lp-btn--outline lp-btn--pill">
             Read all reviews on Google
           </a>
         </div>
-        {showQuotes ? (
-          <div className="lp-reviews__list">
-            {lpReviews.slice(0, 3).map((r) => (
-              <figure key={r.sourceUrl} className="lp-review">
-                <LpStars />
-                <blockquote>{r.quote}</blockquote>
-                <figcaption>
-                  {r.firstName}, {r.homeType}, {r.monthYear}.{' '}
-                  <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    View on Google
-                  </a>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        ) : (
-          <div className="lp-reviews__cta">
-            <h2 className="lp-h2 lp-h2--sm">Rated {luxoraStats.clientRating} on Google, from {luxoraStats.googleReviewCount} reviews</h2>
-            <p className="lp-lead">Read every review in full on our Google profile, then see the work for yourself at a free site visit.</p>
-            <div className="lp-actions">
-              <LpCtaButton location="lp_reviews" className="lp-btn lp-btn--dark lp-btn--pill">
-                Book your free site visit
-              </LpCtaButton>
-              <LpWhatsAppLink message="Hi Luxora, I would like to discuss interior design for my home." location="lp_reviews" className="lp-btn lp-btn--waline lp-btn--pill">
-                WhatsApp us
-              </LpWhatsAppLink>
+        <div className="lp-reviews">
+          <div className="lp-reviews__card">
+            <div>
+              <p className="lp-reviews__over">Google rating</p>
+              <p className="lp-reviews__score">
+                <span>{luxoraStats.clientRating}</span>
+                <LpStars className="lp-stars--lg" />
+              </p>
+              <p className="lp-reviews__count">From {luxoraStats.googleReviewCount} Google reviews</p>
             </div>
+            <LpCtaButton location="lp_reviews" className="lp-btn lp-btn--gold lp-btn--block">
+              Book free site visit
+            </LpCtaButton>
           </div>
-        )}
+          {showQuotes && (
+            <div className="lp-reviews__list">
+              {lpReviews.map((r) => (
+                <figure key={r.name} className="lp-review">
+                  <LpStars />
+                  <blockquote>{r.quote}</blockquote>
+                  <figcaption>
+                    <span className="lp-review__avatar" aria-hidden="true">
+                      {r.name.charAt(0)}
+                    </span>
+                    <span>
+                      <strong>{r.name}</strong>
+                      <span className="lp-review__src">{r.context ? `${r.context}, Google review` : 'Google review'}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -426,11 +417,12 @@ export function LpStudio() {
               <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 22vw, 50vw" quality={70} className="lp-cover" style={{ objectPosition: img.pos }} />
             </div>
           ))}
+          <p className="lp-studio__note">Designs from our studio</p>
         </div>
         <div className="lp-studio__card">
           <p className="lp-kicker">Visit us</p>
           <h2 className="lp-h2 lp-h2--sm">See materials in person at our Vaishali Nagar studio</h2>
-          <p className="lp-lead">Bring your floor plan, touch the finishes and meet the designers who would work on your home.</p>
+          <p className="lp-lead">Bring your floor plan, see and touch the finishes, and talk to our design team about your home.</p>
           <address className="lp-studio__addr">
             <LpPinIcon />
             <span>{luxoraLegalEntity.address}</span>
@@ -492,7 +484,7 @@ export function LpFinal() {
           <h2 className="lp-final__title">
             See your whole home in 3D. <span className="lp-hero__accent">Start with a free site visit.</span>
           </h2>
-          <p className="lp-lead lp-lead--light">A designer measures your home, understands how your family lives and starts your 3D design.</p>
+          <p className="lp-lead lp-lead--light">A designer measures your home, understands how your family lives and plans your home in 3D.</p>
           <div className="lp-actions">
             <LpWhatsAppLink location="lp_final" className="lp-btn lp-btn--wa lp-btn--pill">
               WhatsApp us

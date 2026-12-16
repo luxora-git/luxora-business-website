@@ -62,7 +62,7 @@ export const portfolioProjects: PortfolioProject[] = [
       propertyType: 'Independent House',
       area: '3BHK+, multi-generational layout',
       investmentRange: '₹30L – ₹45L (typical for this scope)',
-      duration: '8–10 weeks (typical for full-home scope)',
+      duration: 'Project-based (full homes average 45 days)',
       rooms: ['Master Bedroom', "Daughter's Bedroom", "Mother's Bedroom", 'Modular Kitchen', 'Dining Room', 'Pooja Room', 'Wardrobes'],
     },
     story: [
@@ -94,7 +94,7 @@ export const portfolioProjects: PortfolioProject[] = [
       propertyType: 'Independent House, G+1',
       area: 'Ground + First Floor',
       investmentRange: '₹35L – ₹50L (typical for this scope)',
-      duration: '8–10 weeks (typical for full-home scope)',
+      duration: 'Project-based (full homes average 45 days)',
       rooms: ['Living Room', 'Modular Kitchen', 'Master Bedroom', 'Wardrobe', 'Foyer', 'TV Unit'],
     },
     story: [

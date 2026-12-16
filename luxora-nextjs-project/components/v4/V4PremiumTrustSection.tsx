@@ -55,7 +55,7 @@ export default function V4PremiumTrustSection() {
           style={{ color: '#6B4C3B' }}
           data-v4-reveal
         >
-          From concept and planning to turnkey delivery, we create sophisticated interiors
+          From concept and planning to final handover, we create sophisticated interiors
           that blend luxury, functionality, and personal expression.
         </p>
 

@@ -8,7 +8,7 @@ import FullHomeClient from './FullHomeClient';
 const NAME = 'Full Home Interior Design';
 const PATH = `/services/${data.slug}`;
 const DESCRIPTION =
-  'Full home interior design in Jaipur by Luxora Interiors — one accountable team for turnkey design and execution of complete homes and villas, from concept and 3D design to modular kitchens, wardrobes, finishes and handover.';
+  'Full home interior design in Jaipur by Luxora Interiors — one accountable team for end-to-end design and execution of complete homes and villas, from concept and 3D design to modular kitchens, wardrobes, finishes and handover.';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Full Home Interior Design in Jaipur',

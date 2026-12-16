@@ -124,7 +124,7 @@ const faqData = {
     {
       question: 'How long does a typical project take?',
       answer:
-        'Single rooms are typically delivered in 2–3 weeks; full homes and villas take 8–10 weeks depending on scale. Your consultation will include a firm timeline before you commit to anything.',
+        'Single rooms are typically delivered in 2–3 weeks; full homes and villas average 45 days, depending on the project. Your consultation will include a firm timeline before you commit to anything.',
     },
   ],
 };

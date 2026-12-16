@@ -134,7 +134,6 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
   const focusOnStep = useRef(false);
   /** This instance sent the request, so it should focus its thank-you title. */
   const didSubmit = useRef(false);
-  const [agreed, setAgreed] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [error, setError] = useState('');
   const [mobileTouched, setMobileTouched] = useState(false);
@@ -185,15 +184,13 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!step1Done || !step2Done || sending) return;
-    if (!nameOk || !mobileOk || !agreed) {
+    if (!nameOk || !mobileOk) {
       setNameTouched(true);
       setMobileTouched(true);
       setError(
         !nameOk
           ? 'Add your name so the designer knows who to ask for.'
-          : !mobileOk
-            ? 'Enter a 10-digit Indian mobile number.'
-            : 'Tick the box so we can call you about your home.',
+          : 'Enter a valid 10-digit Indian mobile number.',
       );
       return;
     }
@@ -229,7 +226,10 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
         });
       }
       didSubmit.current = true;
-      setSubmitted({ firstName: fullName.trim().split(/\s+/)[0] });
+      setSubmitted({
+        firstName: fullName.trim().split(/\s+/)[0],
+        kind: location!.city === 'Outside Jaipur' ? 'outside' : plan!.projectType === 'Single Room' || result.leadGrade === 'C' ? 'small' : 'visit',
+      });
     } catch (err) {
       setError(err instanceof ConsultationSubmissionError ? err.message : 'Your request did not go through. Try again, or reach us on WhatsApp.');
     } finally {
@@ -251,22 +251,34 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
         <p ref={titleRef} tabIndex={-1} className="lp-card__title">
           Thank you, {submitted.firstName}.
         </p>
-        <p className="lp-card__sub">
-          Your request is with our design team. A designer will call you{LP_CALLBACK_PROMISE ? ` within ${LP_CALLBACK_PROMISE}` : ''} to fix a
-          time for your free site visit.
-        </p>
-        <ol className="lp-next">
-          <li>We call to understand your home and pick a time.</li>
-          <li>A designer visits and measures every room.</li>
-          <li>You see your home in 3D before anything is built.</li>
-        </ol>
+        {submitted.kind === 'outside' ? (
+          <p className="lp-card__sub">Your request is with our team. We will call or WhatsApp you to confirm whether we can take up a project at your location.</p>
+        ) : submitted.kind === 'small' ? (
+          <p className="lp-card__sub">Your request is with our team. We will call or WhatsApp you to understand what you need and suggest the right next step.</p>
+        ) : (
+          <>
+            <p className="lp-card__sub">
+              Your request is with our design team. A designer will call you{LP_CALLBACK_PROMISE ? ` within ${LP_CALLBACK_PROMISE}` : ''} to fix a time
+              for your free site visit.
+            </p>
+            <ol className="lp-next">
+              <li>We call to understand your home and pick a time.</li>
+              <li>A designer visits and measures every room.</li>
+              <li>You see your home in 3D before anything is built.</li>
+            </ol>
+          </>
+        )}
         <div className="lp-card__actions">
           <LpWhatsAppLink
-            message="Hi Luxora, I just booked a free site visit. Sharing my floor plan."
+            message={
+              submitted.kind === 'visit'
+                ? 'Hi Luxora, I just booked a free site visit. Sharing my floor plan.'
+                : 'Hi Luxora, I just sent my details on your website. Here is what I need for my home.'
+            }
             location={`lp_${placement}_thanks`}
             className="lp-btn lp-btn--wa lp-btn--block"
           >
-            Send us your floor plan
+            {submitted.kind === 'visit' ? 'Send us your floor plan' : 'Chat with us on WhatsApp'}
           </LpWhatsAppLink>
           <LpCallLink location={`lp_${placement}_thanks`} className="lp-textlink">
             Call {luxoraContact.phone.display}
@@ -281,9 +293,9 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
       <form onSubmit={submit} onFocusCapture={markStarted} onClickCapture={markStarted} noValidate>
         <div className="lp-card__band">
           <div>
-            <p className="lp-card__title">Get your free quote</p>
+            <p className="lp-card__title">Book a free site visit</p>
             <p className="lp-card__bandsub">
-              {LP_CALLBACK_PROMISE ? `Free site visit. A designer calls you within ${LP_CALLBACK_PROMISE}.` : 'Free site visit. No obligation.'}
+              {LP_CALLBACK_PROMISE ? `No obligation. A designer calls you within ${LP_CALLBACK_PROMISE}.` : 'No obligation. Your quote comes after the visit.'}
             </p>
           </div>
           <p className="lp-card__step" aria-live="polite">
@@ -412,16 +424,13 @@ export default function LpLeadForm({ placement }: { placement: LpFormPlacement }
               </label>
             </div>
 
-            <label className="lp-consent">
-              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-              <span>
-                Luxora may call or WhatsApp me about my home. I agree to the{' '}
-                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
-                  privacy policy
-                </a>
-                .
-              </span>
-            </label>
+            <p className="lp-consent">
+              By tapping Book my free site visit, you agree Luxora may call or WhatsApp you about your home.{' '}
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                Privacy policy
+              </a>
+              .
+            </p>
 
             {error && (
               <p className="lp-hint lp-hint--block" role="alert">

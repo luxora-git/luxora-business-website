@@ -69,7 +69,7 @@ export default function LpStickyBar() {
         WhatsApp
       </LpWhatsAppLink>
       <button type="button" data-cta-location="lp_sticky" className="lp-sticky__cell lp-sticky__cell--book" onClick={() => openSheet('lp_sticky')}>
-        Get free quote
+        Free site visit
       </button>
     </div>
   );

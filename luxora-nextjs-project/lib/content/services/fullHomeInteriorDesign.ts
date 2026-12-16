@@ -26,7 +26,7 @@ export const fullHomeInteriorDesign: ServicePageData = {
     heading: 'Every Room,',
     headingItalic: 'One Singular Vision',
     description:
-      'A complete, turnkey transformation of your home — from the entryway to the last light switch — designed and executed by a single dedicated team, start to finish.',
+      'A complete, end-to-end transformation of your home — from the entryway to the last light switch — designed and executed by a single dedicated team, start to finish.',
     image: real('LIVING ROOM DESIGN/Krish ji S.F. A01_View120000.webp'),
     imageAlt: 'Fully furnished luxury living room, part of a complete Luxora full-home interior project',
   },
@@ -118,7 +118,7 @@ export const fullHomeInteriorDesign: ServicePageData = {
       },
     ],
     summary: [
-      { label: 'Average Project Duration', value: '45–60 Days' },
+      { label: 'Average Project Duration', value: '45 Days (avg.)' },
       { label: 'Project Management', value: 'One Dedicated Manager' },
       { label: 'Progress Updates', value: 'Every Week' },
       { label: 'Before Handover', value: '150-Point Quality Inspection' },
@@ -533,7 +533,7 @@ export const fullHomeInteriorDesign: ServicePageData = {
       {
         question: 'How long does a full home interior project take?',
         answer:
-          'Most full-home projects complete in 45–60 days from final design sign-off, depending on carpet area and the package tier chosen. Your exact timeline is confirmed after the site visit.',
+          'Full-home projects average 45 days from final design sign-off. Every project is different, so your exact timeline depends on the home and the work involved, and is confirmed when the design is signed off.',
       },
       {
         question: 'Do I need to move out during the renovation?',
@@ -565,8 +565,8 @@ export const fullHomeInteriorDesign: ServicePageData = {
     description: 'A glimpse at full-home projects handed over in the last few months.',
     projects: [
       { title: 'The Krish Residence', location: 'Malviya Nagar, Jaipur', image: real('LIVING ROOM DESIGN/Krish ji S.F. A01_View130000.webp'), imageAlt: 'Completed living room, Krish Residence, Jaipur', area: 'Multi-storey, 4BHK+', duration: '10–12 Weeks' },
-      { title: 'Vizora House', location: 'C-Scheme, Jaipur', image: real('LIVING ROOM DESIGN/Vizora House G.F. A01_View020000.webp'), imageAlt: 'Completed living room, Vizora House, Jaipur', area: 'Ground + First Floor', duration: '8–10 Weeks' },
-      { title: 'The Rishabh Residence', location: 'Vaishali Nagar, Jaipur', image: real('MASTER BEDROOM DESIGN/Rishabh ji final render 01.webp'), imageAlt: 'Completed master bedroom, Rishabh Residence, Jaipur', area: '3BHK+', duration: '8–10 Weeks' },
+      { title: 'Vizora House', location: 'C-Scheme, Jaipur', image: real('LIVING ROOM DESIGN/Vizora House G.F. A01_View020000.webp'), imageAlt: 'Completed living room, Vizora House, Jaipur', area: 'Ground + First Floor', duration: 'Project-based' },
+      { title: 'The Rishabh Residence', location: 'Vaishali Nagar, Jaipur', image: real('MASTER BEDROOM DESIGN/Rishabh ji final render 01.webp'), imageAlt: 'Completed master bedroom, Rishabh Residence, Jaipur', area: '3BHK+', duration: 'Project-based' },
     ],
     ctaLabel: 'View All Projects',
     ctaHref: '/portfolio',
@@ -574,30 +574,31 @@ export const fullHomeInteriorDesign: ServicePageData = {
 
   testimonials: {
     eyebrow: 'Client Stories',
-    title: 'Real Homes,',
+    title: 'Real Clients,',
     titleItalic: 'Real Voices',
-    description: 'In their own words — what it’s like to renovate an entire home with Luxora.',
+    description: 'In their own words, from our Google reviews.',
+    // Verbatim Google reviews from the public Business Profile (owner-supplied, 16 Dec 2026). Never invent or edit.
     testimonials: [
       {
-        name: 'Aditi & Rohan Mehta',
-        location: 'Vaishali Nagar, Jaipur',
-        quote: 'Every room feels like it belongs to the same home — and to us. We never once dealt with more than one point of contact.',
-        image: ai('LIVING BEDROOM DESIGNS/lr10.webp'),
-        imageAlt: 'A living room, styled after a full-home renovation',
+        name: 'Shweta S.',
+        location: 'Google review',
+        quote: 'The interior style was exactly to my taste. The team at Luxora was very interactive and cooperative. … The work was finished almost a week before the finalised date and the final outcome was splendid.',
+        image: real('LIVING ROOM DESIGN/Krish ji S.F. A01_View150000.webp'),
+        imageAlt: 'Living room designed by Luxora',
       },
       {
-        name: 'Priya Reddy',
-        location: 'Civil Lines, Jaipur',
-        quote: 'The 3D renders matched the finished villa almost exactly. No surprises, no delays — just the home we designed on paper.',
+        name: 'Deepak P.',
+        location: 'Google review',
+        quote: 'Really happy with the work by the entire design team. They were professional, creative, responsive, and paid great attention to detail throughout the project. …',
         image: real('FOYER DESIGN/krish ji entrance+kitchen+dining area A01_View010100 lux.webp'),
-        imageAlt: 'A villa foyer, styled after a full-home renovation',
+        imageAlt: 'Entrance hall designed by Luxora',
       },
       {
-        name: 'Karthik Iyer',
-        location: 'Jagatpura, Jaipur',
-        quote: 'We moved in on the exact date we were promised, 45 days after sign-off. That kind of certainty is rare in this industry.',
+        name: 'Amit C.',
+        location: 'Google review',
+        quote: 'Their team provided great support in every technical aspect of execution, ensuring a smooth process. The teamwork was outstanding, and I highly recommend Luxora for top-quality interior solutions.',
         image: real('MASTER BEDROOM DESIGN/Vizora House F.F. A01_View180000_View03000.webp'),
-        imageAlt: 'A bedroom, styled after a full-home renovation',
+        imageAlt: 'Bedroom designed by Luxora',
       },
     ],
   },

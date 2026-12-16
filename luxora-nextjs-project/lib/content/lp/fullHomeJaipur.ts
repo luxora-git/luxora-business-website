@@ -44,7 +44,7 @@ export const lpHeadlines: Record<LpHeadlineKey, { before: string; accent: string
 };
 
 export const lpHero = {
-  badge: "Jaipur's full home interior studio",
+  badge: 'Interior designers in Jaipur, studio in Vaishali Nagar',
   lede: 'For 3BHK and 4BHK apartments, independent houses, villas and complete renovations. See every room in 3D before any work begins.',
   mobile: {
     src: project('LIVING ROOM DESIGN/Paritosh ji Living A01_View050000.webp'),
@@ -68,7 +68,7 @@ export type LpIconName = 'home' | 'cube' | 'lock' | 'person';
 
 export const lpPromise: { icon: LpIconName; title: string; text: string }[] = [
   { icon: 'home', title: 'Free site visit', text: 'A designer visits, measures every room and understands how your family lives.' },
-  { icon: 'cube', title: '3D design of every room', text: 'See your whole home in photorealistic 3D and refine it before anything is built.' },
+  { icon: 'cube', title: 'See your home in 3D first', text: 'Every room is designed in photorealistic 3D and refined with your designer before work begins.' },
   { icon: 'lock', title: 'Quote locked at sign-off', text: 'Approve the design and materials and your quote is locked. No surprise add-ons.' },
   { icon: 'person', title: 'One project manager', text: 'A single point of contact from the first visit to the day you move in.' },
 ];
@@ -78,7 +78,7 @@ export const lpPromise: { icon: LpIconName; title: string; text: string }[] = [
 export const lpStats: { figure: string; line: string; tone: 'espresso' | 'brown' | 'deep' | 'gold' | 'muted' | 'ivory' }[] = [
   { figure: '500+', line: 'Homes designed and delivered', tone: 'espresso' },
   { figure: '10+ Years', line: 'Of designing and building complete homes', tone: 'brown' },
-  { figure: '45 Days', line: 'Average full-home delivery, confirmed at sign-off', tone: 'deep' },
+  { figure: '45 Days', line: 'Average full-home delivery; every project has its own timeline', tone: 'deep' },
   { figure: '10-Year', line: 'Structural warranty on our work', tone: 'gold' },
   { figure: '150-Point', line: 'Quality check on every room before handover', tone: 'muted' },
   { figure: '50+', line: 'In-house design experts', tone: 'ivory' },
@@ -150,65 +150,50 @@ export const lpHomes: {
   },
 ];
 
-/* ── Room gallery ─────────────────────────────────────────────────── */
+/* ── Design gallery (homepage-style mosaic pages) ─────────────────── */
 
-export interface LpRoom {
+export interface LpGalleryItem {
+  title: string;
+  /** Room label shown above the title in the popup. */
   room: string;
-  caption: string;
+  description: string;
   image: LpImg;
-  /** Extra scale (from `origin`) to push a watermark or appliance logo out of frame. */
-  zoom?: number;
-  origin?: string;
 }
 
-export const lpRooms: LpRoom[] = [
-  {
-    room: 'Living',
-    caption: 'Living area divided by a cane and metal screen',
-    image: { src: project('LIVING ROOM DESIGN/Ved Prakash Living dining B_View010000.webp'), width: 1600, height: 942, pos: '45% 50%', alt: `Living area divided by a cane and metal screen${RENDER}` },
-  },
-  {
-    room: 'Entrance',
-    caption: 'Entrance hall with an inlaid floor and bronze-toned double doors',
-    image: { src: project('FOYER DESIGN/krish ji entrance+kitchen+dining area A01_View020100 lux.webp'), width: 1600, height: 1600, pos: '50% 0%', alt: `Entrance hall with an inlaid floor and bronze-toned double doors${RENDER}` },
-    // The bottom of this render carries a watermark: anchor to the top and zoom from there.
-    zoom: 1.12,
-    origin: '50% 0%',
-  },
-  {
-    room: 'Dining',
-    caption: 'Dining room with arched doorways and lit crockery units',
-    image: { src: project('DINING ROOM DESIGN/Rakesh ji living C01_View020000.webp'), width: 1600, height: 1600, pos: '50% 50%', alt: `Dining room with arched doorways and lit crockery units${RENDER}` },
-  },
-  {
-    room: 'Kitchen',
-    caption: 'Kitchen with a curved island and fluted cabinets',
-    image: { src: project('MODULAR KITCHEN/Krish ji C01_View010000.webp'), width: 1600, height: 1600, pos: '100% 60%', alt: `Kitchen with a curved island and fluted cabinets${RENDER}` },
-    // Zoom toward the right so the branded hood on the far left leaves the frame.
-    zoom: 1.2,
-    origin: '100% 60%',
-  },
-  {
-    room: 'Bedroom',
-    caption: 'Canopy bed with an oxblood headboard and panelled wall',
-    image: { src: project('MASTER BEDROOM DESIGN/Vizora House G.F. A01_View070000.webp'), width: 1600, height: 1000, pos: '50% 50%', alt: `Canopy bed with an oxblood headboard and panelled wall${RENDER}` },
-  },
-  {
-    room: 'Dressing room',
-    caption: 'Walk-in dressing room with glass-fronted wardrobes',
-    image: { src: project('WARDROBE DESIGN/GAUTMA JI M. BEDROOM DRESSING A01.webp'), width: 1600, height: 1000, pos: '50% 50%', alt: `Walk-in dressing room with glass-fronted wardrobes${RENDER}` },
-  },
-  {
-    room: 'Bathroom',
-    caption: 'Bathroom with a floating vanity and a lit towel shelf',
-    image: { src: project('BATHROOM DESIGN/Krish ji Dressing A01_View060000.webp'), width: 900, height: 1600, pos: '50% 45%', alt: `Bathroom with a floating vanity and a lit towel shelf${RENDER}` },
-  },
-  {
-    room: 'Pooja room',
-    caption: 'Pooja room with a scalloped arch and lotus ceiling',
-    image: { src: project('POOJA ROOM DESIGN/Krish ji f.f. mandir A01.webp'), width: 1600, height: 1600, pos: '50% 50%', alt: `Pooja room with a scalloped arch and lotus ceiling${RENDER}` },
-  },
+const g = (room: string, title: string, file: string, description: string, w = 1600, h = 1600): LpGalleryItem => ({
+  room,
+  title,
+  description,
+  image: { src: project(file), width: w, height: h, alt: `${title}${RENDER}` },
+});
+
+/** Three pages of five: [small, small, FEATURE, small, small], as on the homepage Design Gallery. */
+export const lpGalleryPages: LpGalleryItem[][] = [
+  [
+    g('Living room', 'Grand living room', 'LIVING ROOM DESIGN/Krish ji S.F. A01_View150000.webp', 'A formal living room with layered lighting, panelled walls and a statement ceiling, planned together with the rest of the home.'),
+    g('Living and dining', 'Living with a cane screen', 'LIVING ROOM DESIGN/Ved Prakash Living dining B_View010000.webp', 'A living area divided from the dining space by a cane and metal screen, so both rooms share light without losing their own character.', 1600, 942),
+    g('Living room', 'Double-height living space', 'LIVING ROOM DESIGN/Vizora House G.F. A01_View020000.webp', 'A double-height living space where the wall finishes, lighting and furniture were designed as one composition.', 1600, 1000),
+    g('Master bedroom', 'Suite bedroom', 'MASTER BEDROOM DESIGN/Rishabh ji final render 04.webp', 'A master bedroom with a padded headboard wall, cove lighting and storage built into the joinery.'),
+    g('Wardrobe', 'Custom wardrobe wall', 'WARDROBE DESIGN/Rishabh ji Master Bedroom A04.webp', 'A full-height wardrobe wall with profile handles and integrated lighting, made to fit the room exactly.'),
+  ],
+  [
+    g('Living room', 'Teak-panelled living room', 'LIVING ROOM DESIGN/Karamveer ji G.F. A01_View080000.webp', 'A ground-floor living room with teak-toned panelling and lit arched niches.'),
+    g('Dining room', 'Arched dining room', 'DINING ROOM DESIGN/Rakesh ji living C01_View020000.webp', 'A dining room framed by arched doorways, with lit crockery units on either side.'),
+    g('Villa living', 'Staircase and double-height hall', 'LIVING ROOM DESIGN/Paritosh ji Living A01_View040000.webp', 'A villa hall where the staircase, chandelier and double-height wall were designed together.', 901, 1600),
+    g('Master bedroom', 'Canopy bedroom', 'MASTER BEDROOM DESIGN/Vizora House G.F. A01_View070000.webp', 'A canopy bed set against an oxblood headboard and a panelled wall.', 1600, 1000),
+    g('Dressing room', 'Walk-in dressing room', 'WARDROBE DESIGN/GAUTMA JI M. BEDROOM DRESSING A01.webp', 'A walk-in dressing room with glass-fronted wardrobes and a centre island.', 1600, 1000),
+  ],
+  [
+    g('Pooja room', 'Pooja room with a scalloped arch', 'POOJA ROOM DESIGN/Krish ji f.f. mandir A01.webp', 'A pooja room with a scalloped arch and a lotus ceiling, given its own place in the home.'),
+    g('Bathroom', 'Bathroom with a floating vanity', 'BATHROOM DESIGN/Krish ji Dressing A01_View060000.webp', 'A bathroom with a floating vanity, a lit towel shelf and stone-look walls.', 900, 1600),
+    g('Villa living', 'Living room with lit staircase', 'LIVING ROOM DESIGN/Krish ji S.F. A01_View140000.webp', 'A double-height living room with a marble floor, a walnut-toned feature wall and a lit staircase.'),
+    g('Prayer niche', 'Backlit jaali niche', 'LIVING ROOM DESIGN/Karamveer ji G.F. A01_View110000.webp', 'A backlit jaali prayer niche built into a living room wall.'),
+    g('Pooja room', 'Carved jaali mandir', 'POOJA ROOM DESIGN/Rakesh ji Maheshwari A02.webp', 'A prayer room with a carved jaali arch and a gold-toned mandala.'),
+  ],
 ];
+
+/** All gallery items in page order (for the popup's previous/next). */
+export const lpGalleryAll: LpGalleryItem[] = lpGalleryPages.flat();
 
 /* ── 360° tour ────────────────────────────────────────────────────── */
 
@@ -233,7 +218,7 @@ export const lpProcess = [
   { title: 'Checked and handed over', text: 'A 150-point check on every room before you move in.' },
 ];
 
-export const lpProcessFootnote = 'Average full-home delivery is 45 days. Your designer confirms the timeline for your home at sign-off.';
+export const lpProcessFootnote = 'Full homes average 45 days. Every project is different, so your designer confirms your timeline when the design is signed off.';
 
 /* ── Comparison ───────────────────────────────────────────────────── */
 
@@ -257,7 +242,11 @@ export const lpFaq = [
     q: 'Will we see the design before work starts?',
     a: 'Yes. Every room is designed in photorealistic 3D and you refine it with your designer before anything is built. The images on this page are 3D designs like the ones you will receive.',
   },
-  { q: 'How long does a full home take?', a: 'Our average delivery time is 45 days. Your designer confirms the timeline for your home when the design is signed off.' },
+  {
+    q: 'Is the 3D design free?',
+    a: 'It depends on the project. For some homes an initial 3D preview is included; for others the 3D work is part of the design package. Your designer will tell you exactly what applies to your home when you discuss your brief.',
+  },
+  { q: 'How long does a full home take?', a: 'Full homes average 45 days, but every project is different: it depends on the size of the home and the work involved. Your designer confirms your timeline when the design is signed off.' },
   { q: 'Who will we deal with during the project?', a: 'One designer and one project manager, from the first visit to handover, with weekly progress updates.' },
   {
     q: 'Is the quoted price final?',

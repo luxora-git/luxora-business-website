@@ -23,6 +23,8 @@ export interface LpAnswers {
 
 export interface LpSubmitted {
   firstName: string;
+  /** Which thank-you to show: a full-home site visit, a small/C-grade enquiry, or a home outside Jaipur. */
+  kind?: 'visit' | 'small' | 'outside';
 }
 
 interface LpBriefValue {
@@ -72,7 +74,8 @@ export function LpBriefProvider({ children, preset }: { children: React.ReactNod
   const [answers, setAnswers] = useState<LpAnswers>(() =>
     preset ? { ...EMPTY, plan: preset.plan, homeType: preset.homeType ?? null } : EMPTY,
   );
-  const [step, setStep] = useState(1);
+  // An ad-group preset that answers both step-1 questions opens the form at step 2.
+  const [step, setStep] = useState(preset?.homeType ? 2 : 1);
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [submitted, setSubmittedState] = useState<LpSubmitted | null>(null);
@@ -89,7 +92,7 @@ export function LpBriefProvider({ children, preset }: { children: React.ReactNod
       const done = sessionStorage.getItem(SUBMITTED_KEY);
       if (done) {
         const parsed = JSON.parse(done) as LpSubmitted;
-        if (parsed && typeof parsed.firstName === 'string') setSubmittedState({ firstName: parsed.firstName });
+        if (parsed && typeof parsed.firstName === 'string') setSubmittedState({ firstName: parsed.firstName, kind: parsed.kind });
       }
       const raw = sessionStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -119,7 +122,7 @@ export function LpBriefProvider({ children, preset }: { children: React.ReactNod
   const setSubmitted = useCallback((value: LpSubmitted) => {
     setSubmittedState(value);
     try {
-      sessionStorage.setItem(SUBMITTED_KEY, JSON.stringify({ firstName: value.firstName }));
+      sessionStorage.setItem(SUBMITTED_KEY, JSON.stringify({ firstName: value.firstName, kind: value.kind }));
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       /* storage unavailable */

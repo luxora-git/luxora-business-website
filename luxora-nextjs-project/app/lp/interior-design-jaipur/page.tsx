@@ -5,7 +5,7 @@ import {
   LpPromise,
   LpStats,
   LpHomes,
-  LpRoomsSection,
+  LpGallerySection,
   LpTour,
   LpProcess,
   LpCompare,
@@ -15,7 +15,7 @@ import {
   LpFinal,
   LpFooter,
 } from '@/components/v4/lp/LpSections';
-import { lpHeadlines, lpHomes, type LpHeadlineKey, type LpPreset } from '@/lib/content/lp/fullHomeJaipur';
+import { lpHero, lpHeadlines, lpHomes, type LpHeadlineKey, type LpPreset } from '@/lib/content/lp/fullHomeJaipur';
 
 /**
  * Google Ads landing page for full home interior design in Jaipur.
@@ -28,19 +28,22 @@ import { lpHeadlines, lpHomes, type LpHeadlineKey, type LpPreset } from '@/lib/c
  * matches the ad group. Any other value falls back to the default; the raw
  * query value is never rendered.
  */
-const TITLE = 'Full Home Interiors in Jaipur, Designed and Built by One Team | Luxora';
+const TITLE = 'Interior Designers in Jaipur for Full Homes | Luxora Interiors';
 const DESCRIPTION =
-  'Full home interiors for apartments, independent houses, villas and renovations in Jaipur. Every room designed in 3D. Free site visit.';
+  'Interior designers in Jaipur for full home interiors: apartments, villas and complete renovations, every room designed in 3D. Book a free site visit.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   // Set explicitly so the root layout's site-wide description is not inherited here.
-  openGraph: { title: TITLE, description: DESCRIPTION, url: '/lp/interior-design-jaipur', type: 'website' },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/lp/interior-design-jaipur', type: 'website', images: [{ url: lpHero.desktop.src }] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [lpHero.desktop.src] },
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   alternates: { canonical: '/services/full-home-interior-design' },
 };
+
+/** Render ad clicks in Mumbai (Vercel bom1) instead of the default US region. */
+export const preferredRegion = 'bom1';
 
 const KEYS: LpHeadlineKey[] = ['villa', 'apartment', 'renovation'];
 
@@ -52,14 +55,14 @@ export default function InteriorDesignJaipurLandingPage({ searchParams }: { sear
   return (
     <LpShell preset={preset}>
       <LpHero headline={lpHeadlines[key]} />
+      <LpHomes />
+      <LpGallerySection />
+      <LpReviews />
       <LpPromise />
       <LpStats />
-      <LpHomes />
-      <LpRoomsSection />
       <LpTour />
       <LpProcess />
       <LpCompare />
-      <LpReviews />
       <LpStudio />
       <LpFaq />
       <LpFinal />

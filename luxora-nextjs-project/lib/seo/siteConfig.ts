@@ -49,7 +49,7 @@ export const SITE_LANG = 'en-IN';
 
 /** Default sitewide description (root fallback). */
 export const SITE_DESCRIPTION =
-  'Luxora Interiors (Luxora) is a Jaipur interior design studio crafting premium residential and commercial spaces — full-home interiors, modular kitchens, wardrobes, home automation and turnkey execution. Book a free design consultation.';
+  'Luxora Interiors (Luxora) is a Jaipur interior design studio crafting premium residential and commercial spaces — full-home interiors, modular kitchens, wardrobes, home automation and end-to-end execution. Book a free design consultation.';
 
 /** A real existing Luxora image used as the default social-share image. */
 export const DEFAULT_OG_IMAGE = '/img/General/hero-banner-living-1.webp';

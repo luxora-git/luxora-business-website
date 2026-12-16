@@ -8,4 +8,6 @@ export type {
   LightboxVariant,
   LightboxPanelContent,
   OpenLightboxOptions,
+  LightboxAction,
+  LightboxActions,
 } from './types';

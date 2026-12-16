@@ -75,7 +75,7 @@ function LpHeader() {
             WhatsApp
           </LpWhatsAppLink>
           <button type="button" data-cta-location="lp_header" className="lp-btn lp-btn--gold lp-btn--pill lp-btn--sm lp-header__quote" onClick={() => openSheet('lp_header')}>
-            Get free quote
+            Book free site visit
           </button>
         </div>
       </div>

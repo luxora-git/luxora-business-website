@@ -61,7 +61,7 @@ const transformations: Transformation[] = [
     location: 'Vaishali Nagar, Jaipur',
     propertyType: 'Independent House',
     investmentRange: '₹30L – ₹45L (typical for this scope)',
-    duration: '8–10 weeks',
+    duration: 'Project-based',
     description: 'From a bare, unfinished shell to the completed Rishabh Residence master suite — a distinct material mood carried through on the same joinery language.',
   },
 ];

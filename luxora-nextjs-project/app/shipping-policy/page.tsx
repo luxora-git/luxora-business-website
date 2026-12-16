@@ -35,7 +35,7 @@ export default function ShippingPolicyPage() {
         <LegalSection title="Delivery Timelines">
           <p>
             Fabrication and site-delivery timelines are set out in your project schedule and depend on project scope
-            — typically 8–10 weeks for a full home, shorter for a single room. Your project manager will keep you
+            — a full home averages 45 days and a single room is shorter, but every project is different. Your project manager will keep you
             updated on material readiness and installation dates throughout.
           </p>
         </LegalSection>
